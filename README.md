@@ -114,15 +114,83 @@ powershell -ExecutionPolicy Bypass -File .\install.ps1
 | 备份旧配置并建立目录联接 | `%LOCALAPPDATA%\nvim` → `仓库\nvim` |
 | 复制 Neovide 配置 | `%APPDATA%\neovide\config.toml`（用 `config.windows.toml`） |
 
-手动等价操作：
+#### 手动安装：哪个文件放到哪个目录
+
+不想跑脚本的话，**只需要两个目标目录**：
+
+| 平台位置 | 实际路径 | 放什么 |
+| --- | --- | --- |
+| Neovim 配置目录（`stdpath("config")`） | `%LOCALAPPDATA%\nvim`<br>例如 `C:\Users\你\AppData\Local\nvim` | 仓库里 `nvim\` 目录的**全部内容** |
+| Neovide 配置目录 | `%APPDATA%\neovide\config.toml`<br>例如 `C:\Users\你\AppData\Roaming\neovide\config.toml` | `neovide\config.windows.toml`，**复制后改名为 `config.toml`** |
+
+逐文件对照（左边是仓库里的路径，右边是复制到哪儿）：
+
+| 仓库里的文件 / 目录 | 复制到 | 必须？ |
+| --- | --- | --- |
+| `nvim\init.lua` | `%LOCALAPPDATA%\nvim\init.lua` | ✅ |
+| `nvim\lua\`（整个目录，含 `config/` `dank/` `plugins/` `lualine/`） | `%LOCALAPPDATA%\nvim\lua\` | ✅ |
+| `nvim\colors\dankaurora.lua` | `%LOCALAPPDATA%\nvim\colors\dankaurora.lua` | ✅ |
+| `nvim\lazy-lock.json` | `%LOCALAPPDATA%\nvim\lazy-lock.json` | ✅（锁定插件版本） |
+| `nvim\README.md` | 不用拷 | — |
+| `neovide\config.windows.toml` | `%APPDATA%\neovide\config.toml`（改名） | 用 Neovide 时 ✅ |
+| `README.md`、`TUTORIAL.md`、`docs\`、`install.sh`、`install.ps1`、`niri\`、`neovide\config.toml`(Linux 版) | 不用拷 | — |
+
+> ⚠️ 最容易踩的坑：**不要把整个仓库目录直接放进 `%LOCALAPPDATA%\nvim`**。
+> 那样会变成 `...\nvim\nvim\init.lua`，Neovim 找不到 `init.lua` 就等于没配置。
+> 复制的是 `nvim\` 这层目录**里面的内容**。
+
+复制完的结构必须是这样（`init.lua` 直接躺在 `nvim\` 下）：
+
+```text
+%LOCALAPPDATA%\nvim\
+├── init.lua
+├── lazy-lock.json
+├── colors\
+│   └── dankaurora.lua
+└── lua\
+    ├── config\
+    ├── dank\
+    ├── lualine\
+    └── plugins\
+```
+
+`AppData` 在资源管理器里默认隐藏：地址栏直接输入 `%LOCALAPPDATA%`（或 `shell:localappdata`）就能进去。
+
+**用 PowerShell 手动复制（等价于脚本，但不建联接）：**
 
 ```powershell
-# 备份（如果已存在）
-Move-Item $env:LOCALAPPDATA\nvim $env:LOCALAPPDATA\nvim.bak
-New-Item -ItemType Junction -Path $env:LOCALAPPDATA\nvim -Target "$HOME\nvim-config\nvim"
-New-Item -ItemType Directory -Force $env:APPDATA\neovide | Out-Null
-Copy-Item "$HOME\nvim-config\neovide\config.windows.toml" $env:APPDATA\neovide\config.toml
+$src = "$HOME\nvim-config"          # 仓库位置，按实际改
+$dst = "$env:LOCALAPPDATA\nvim"     # Neovim 配置目录
+
+# 1) 已有配置先备份
+if (Test-Path $dst) {
+    Move-Item $dst "$dst.bak-$(Get-Date -Format yyyyMMdd-HHmmss)"
+}
+
+# 2) 把仓库 nvim\ 里的「内容」复制过去（注意结尾的 \*）
+New-Item -ItemType Directory -Force $dst | Out-Null
+Copy-Item "$src\nvim\*" $dst -Recurse -Force
+
+# 3) Neovide 配置（改名成 config.toml）
+New-Item -ItemType Directory -Force "$env:APPDATA\neovide" | Out-Null
+Copy-Item "$src\neovide\config.windows.toml" "$env:APPDATA\neovide\config.toml" -Force
 ```
+
+**验证装对了：**
+
+```powershell
+nvim --headless -c 'echo stdpath("config")' -c 'qa'   # 应输出 ...\AppData\Local\nvim
+ls "$env:LOCALAPPDATA\nvim\init.lua"                # 必须存在
+ls "$env:APPDATA\neovide\config.toml"               # 用 Neovide 时必须存在
+```
+
+进 Neovim 后也可以 `:echo $MYVIMRC` 确认加载的是哪个文件。
+
+首次启动会把插件下载到 `%LOCALAPPDATA%\nvim-data`（约 70 MB，1–2 分钟）；以后备份/迁移配置
+只需管 `%LOCALAPPDATA%\nvim` 和 `%APPDATA%\neovide` 这两个目录。
+
+> Neovide 还支持用环境变量 `NEOVIDE_CONFIG` 指向任意位置的 `config.toml`，不想放
+> `%APPDATA%` 时可以设它。
 
 **4. 首次启动**
 
