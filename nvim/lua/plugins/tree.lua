@@ -117,7 +117,9 @@ return {
         diagnostics = {
           enable = true,
           show_on_dirs = true,
-          icons = { hint = "", info = "", warning = "", error = "" },
+          -- 图标不能留空：nvim-tree 的 define_sign 会先 undefine 再判空，
+          -- 空字符串会让 sign 被删掉，下次绘制就报 E155（未知的 sign）
+          icons = { hint = "󰌶", info = "󰋽", warning = "󰀪", error = "󰅚" },
         },
         update_focused_file = { enable = true, update_root = false },
         actions = {

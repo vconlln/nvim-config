@@ -95,5 +95,9 @@ nvim-config/
 4. **别用 noice.nvim**：Neovide 接管 `ext_messages` / `ext_cmdline`，noice 会直接罢工。
 5. **放大 ANSI Shadow 不能用字符复制**：`╗╔╝╚` 复制两遍会叠成双影，
    启动屏是靠 `neovide_scale_factor` 整体放大（1.2），关闭时还原。
-6. **左列别再塞终端**：nvim-tree 的窗口带 `winfixheight/winfixwidth`，
+6. **文件树的诊断图标不能留空**：nvim-tree 的 `define_sign` 会先 `sign_undefine`
+   再判断文本是否为空，空字符串会让 sign 被删掉，之后绘制就报
+   `E155: 未知的 sign: NvimTreeDiagnosticErrorIcon`。给 error/warn/info/hint
+   配上真实字形即可。
+7. **左列别再塞终端**：nvim-tree 的窗口带 `winfixheight/winfixwidth`，
    同列分屏会被它顶回去，所以布局是 `[树 | 代码 | 终端]`。
