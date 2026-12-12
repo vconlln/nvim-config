@@ -58,6 +58,17 @@ function M.jump(dir)
   pcall(vim.notify, "已跳转到 " .. vim.fn.getcwd(), vim.log.levels.INFO, { title = "目录" })
 end
 
+--- 直接输入路径（带目录补全），适合跳项目外的地方
+function M.input_dir()
+  local start = vim.fn.getcwd() .. "/"
+  require("dank.picker")
+  vim.ui.input({ prompt = "跳到目录: ", default = start, completion = "dir" }, function(input)
+    if input and input ~= "" then
+      M.jump(input)
+    end
+  end)
+end
+
 function M.dirs()
   local ok, pickers = pcall(require, "telescope.pickers")
   if not ok then
