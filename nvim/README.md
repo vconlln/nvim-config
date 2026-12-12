@@ -134,8 +134,8 @@ lualine 主题、插件高亮、终端 ANSI 色、启动屏渐变都会跟着变
 2. **不用 noice.nvim**：Neovide 接管 `ext_messages` / `ext_cmdline`，
    noice 会直接拒绝工作并刷错误。命令行交给 Neovide 自己渲染，消息走
    nvim-notify 浮窗。
-3. **`cursorline` 默认关闭**：`cursorline + number + signcolumn` 在 Neovide
-   下会让光标行的行号列错开两格（像多出一个色块）。`空格 u c` 可随时打开看效果。
+3. **`cursorlineopt` 只开 `number`**：`cursorline` 是开着的，但只高亮行号列。
+   如果改成 `"number,line"`，光标行的行号列会错开两格（像多出一个色块）。
 4. **`treesitter-context` 已移除**：它在文件首行会误渲染根节点，顶部多出一条
    重复行。
 5. **布局里 nvim-tree 用延迟回调打开**：它的建窗是异步的，同步调用会被吞掉。
@@ -144,7 +144,17 @@ lualine 主题、插件高亮、终端 ANSI 色、启动屏渐变都会跟着变
 7. **guicursor 的闪烁参数必须用 `-`**：写成 `a:blinkwait600:...` 会被当成
    高亮组名，启动时刷 36 条 E5248 并卡在「按 ENTER 继续」。
 
-## 备份
+## 跨平台
 
-旧配置在 `~/.config/.neovide-rebuild-backup-<时间戳>/`（含 nvim、neovide、
-niri rules.kdl）。
+Linux / macOS / Windows 都能用：
+
+- **字体**：`options.lua` 会按平台选中文/emoji 回退字体——Windows 用
+  「微软雅黑 + Segoe UI Emoji」，其它平台用 Noto。
+- **mason 的 bin 路径**：Windows 用 `;` 分隔，已自动处理。
+- **F5 运行**：`dank/run.lua` 按平台补 `.exe`、换引号写法。
+- **目录选择器**：`dank/picker.lua` 优先用 `fd`，没有就退回 Lua 递归——
+  Windows 上的 `find.exe` 是「查找字符串」的另一个程序，不能调用。
+- **Neovide 窗口**：Windows 用 `neovide/config.windows.toml`（`frame = "full"`），
+  Linux/macOS 用 `config.toml`（`frame = "none"`）。
+
+安装步骤见仓库根目录的 [README.md](../README.md)，上手教程见 [TUTORIAL.md](../TUTORIAL.md)。

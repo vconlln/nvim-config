@@ -10,10 +10,14 @@
 
 local M = {}
 
---- 目录枚举命令：优先 fd，没有就退回 find（跳过 .git / node_modules）
-local function dir_command()
+--- 收集当前工作目录下的所有子目录
+--- 优先用 fd（快），没有就退回 Lua 递归。
+--- 注意不能调用 find：Windows 上的 find.exe 是「查找字符串」的另一个程序。
+local function collect_dirs()
+  local dirs, seen = {}, {}
+
   if vim.fn.executable("fd") == 1 then
-    return {
+    local out = vim.fn.systemlist({
       "fd",
       "--type",
       "d",
@@ -23,25 +27,51 @@ local function dir_command()
       "--exclude",
       "node_modules",
       "--strip-cwd-prefix",
-    }
+    })
+    for _, line in ipairs(out) do
+      line = vim.trim(line)
+      if line ~= "" and not seen[line] then
+        seen[line] = true
+        dirs[#dirs + 1] = line
+      end
+    end
+    if #dirs > 0 then
+      return dirs
+    end
   end
-  return {
-    "find",
-    ".",
-    "-type",
-    "d",
-    "-name",
-    ".git",
-    "-prune",
-    "-o",
-    "-name",
-    "node_modules",
-    "-prune",
-    "-o",
-    "-type",
-    "d",
-    "-print",
+
+  local skip = {
+    [".git"] = true,
+    ["node_modules"] = true,
+    ["dist"] = true,
+    ["target"] = true,
+    [".cache"] = true,
   }
+  local function walk(dir, depth)
+    if depth > 8 then
+      return
+    end
+    local ok, iter = pcall(vim.fs.dir, dir)
+    if not ok then
+      return
+    end
+    for name, kind in iter do
+      if kind == nil then
+        kind = vim.fn.isdirectory((dir == "." and "" or (dir .. "/")) .. name) == 1 and "directory" or "file"
+      end
+      if kind == "directory" and not skip[name] then
+        local rel = dir == "." and name or (dir .. "/" .. name)
+        if not seen[rel] then
+          seen[rel] = true
+          dirs[#dirs + 1] = rel
+        end
+        walk(rel, depth + 1)
+      end
+    end
+  end
+  walk(".", 1)
+  table.sort(dirs)
+  return dirs
 end
 
 --- 跳到选中的目录：cd + 同步文件树根
@@ -86,10 +116,21 @@ function M.dirs()
   local actions = require("telescope.actions")
   local action_state = require("telescope.actions.state")
 
+  local dirs = collect_dirs()
+  if #dirs == 0 then
+    pcall(vim.notify, "当前目录下没有子目录", vim.log.levels.WARN, { title = "目录" })
+    return
+  end
+
   pickers
     .new({}, {
       prompt_title = "跳到目录（回车确认）",
-      finder = finders.new_oneshot_job(dir_command(), {}),
+      finder = finders.new_table({
+        results = dirs,
+        entry_maker = function(entry)
+          return { value = entry, display = entry, ordinal = entry }
+        end,
+      }),
       sorter = conf.generic_sorter({}),
       previewer = false,
       attach_mappings = function(prompt_bufnr)

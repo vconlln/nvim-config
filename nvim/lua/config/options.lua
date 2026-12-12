@@ -4,6 +4,10 @@
 
 local opt = vim.opt
 
+-- ── 平台判定 ────────────────────────────────────────────────────────────
+local is_windows = vim.fn.has("win32") == 1
+local path_sep = is_windows and ";" or ":"
+
 -- ── 启动提速（参考 NvChad） ─────────────────────────────────────────────
 -- 关掉用不到的 provider，省掉启动时的探测
 vim.g.loaded_node_provider = 0
@@ -12,7 +16,8 @@ vim.g.loaded_perl_provider = 0
 vim.g.loaded_ruby_provider = 0
 
 -- mason 装的语言服务器不在 PATH 里，这里补上（否则 pyright 永远起不来）
-vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin:" .. vim.env.PATH
+-- Windows 的 PATH 分隔符是 ";"
+vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin" .. path_sep .. vim.env.PATH
 
 -- ── 外观 ────────────────────────────────────────────────────────────────
 opt.termguicolors = true
@@ -80,7 +85,15 @@ if vim.g.neovide then
   --      完全没有方框/方块字形（U+2500-259F），而 Neovide 对"模糊宽度"字符
   --      取字体列表靠后的那个。CaskaydiaCove 放最后，ASCII 艺术、边框、
   --      缩进线才会严丝合缝，放前面不生效。
-  vim.o.guifont = "JetBrainsMono Nerd Font,Noto Sans CJK SC,Noto Color Emoji,CaskaydiaCove Nerd Font:h14"
+  --
+  -- Windows 上没有 Noto 的话用系统自带的微软雅黑 / Segoe UI Emoji 兜底。
+  local stack = {
+    "JetBrainsMono Nerd Font",
+    is_windows and "Microsoft YaHei" or "Noto Sans CJK SC",
+    is_windows and "Segoe UI Emoji" or "Noto Color Emoji",
+    "CaskaydiaCove Nerd Font",
+  }
+  vim.o.guifont = table.concat(stack, ",") .. ":h14"
   -- linespace 保持 0：1.5 倍缩放下设 1 会让行高变成小数，
   -- 最后一行（状态栏）容易被挤出可视区。
   vim.opt.linespace = 0
