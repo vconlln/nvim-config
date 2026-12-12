@@ -238,6 +238,23 @@ function M.open()
       end
     end,
   })
+
+  -- 启动默认打开左侧文件树；开完把焦点还给启动屏，并按剩余宽度重新居中
+  vim.defer_fn(function()
+    if not vim.api.nvim_buf_is_valid(buf) then
+      return
+    end
+    pcall(vim.cmd, "NvimTreeOpen")
+    vim.defer_fn(function()
+      if not vim.api.nvim_buf_is_valid(buf) then
+        return
+      end
+      if vim.api.nvim_win_is_valid(win) then
+        pcall(vim.api.nvim_set_current_win, win)
+        pcall(M.render)
+      end
+    end, 160)
+  end, 80)
 end
 
 return M

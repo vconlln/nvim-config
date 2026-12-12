@@ -60,6 +60,27 @@ function M.setup()
     return
   end
 
+  -- 打开单个文件启动时，也把文件树开在左边
+  if vim.fn.argc() > 0 then
+    vim.api.nvim_create_autocmd("VimEnter", {
+      once = true,
+      callback = function()
+        vim.defer_fn(function()
+          for _, w in ipairs(vim.api.nvim_list_wins()) do
+            if vim.bo[vim.api.nvim_win_get_buf(w)].filetype == "NvimTree" then
+              return
+            end
+          end
+          local prev = vim.api.nvim_get_current_win()
+          pcall(vim.cmd, "NvimTreeOpen")
+          if vim.api.nvim_win_is_valid(prev) then
+            pcall(vim.api.nvim_set_current_win, prev)
+          end
+        end, 250)
+      end,
+    })
+  end
+
   -- 否则升起启动屏
   vim.api.nvim_create_autocmd("VimEnter", {
     once = true,
