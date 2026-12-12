@@ -10,6 +10,34 @@ local M = {}
 local p = require("dank.palette")
 local ns = vim.api.nvim_create_namespace("dank-dashboard")
 
+-- 启动屏整体放大的倍数；树的列宽要按这个比例折算，
+-- 否则同样 32 列在更小的网格里会占到 17%（其它启动方式只有 14%），看着偏宽。
+local DASHBOARD_SCALE = 1.2
+local TREE_COLS = 32 -- 与 nvim-tree 的 view.width、layout 的 TREE_WIDTH 保持一致
+
+local function tree_window()
+  for _, win in ipairs(vim.api.nvim_list_wins()) do
+    if vim.bo[vim.api.nvim_win_get_buf(win)].filetype == "NvimTree" then
+      return win
+    end
+  end
+  return nil
+end
+
+--- 改树宽（nvim-tree 的窗口带 winfixwidth，要临时解掉）
+local function set_tree_width(cols)
+  local win = tree_window()
+  if not win then
+    return
+  end
+  local fixw, fixh = vim.wo[win].winfixwidth, vim.wo[win].winfixheight
+  vim.wo[win].winfixwidth = false
+  vim.wo[win].winfixheight = false
+  pcall(vim.api.nvim_win_set_width, win, cols)
+  vim.wo[win].winfixwidth = fixw
+  vim.wo[win].winfixheight = fixh
+end
+
 -- 字形来自 figlet 字体 ANSI Shadow（实心块 + 1px 描边投影）。
 -- 换文案：figlet -f "ANSI Shadow" 生成后替换下面几行即可。
 local header = {
@@ -198,7 +226,7 @@ function M.open()
   -- 启动屏整体放大：字模只有 1×，靠 Neovide 的缩放在大屏上撑起比例
   local prev_scale = vim.g.neovide_scale_factor
   if vim.g.neovide then
-    vim.g.neovide_scale_factor = 1.2
+    vim.g.neovide_scale_factor = DASHBOARD_SCALE
   end
 
   setup_highlights()
@@ -227,6 +255,8 @@ function M.open()
       if vim.g.neovide then
         vim.g.neovide_scale_factor = prev_scale or 1.0
       end
+      -- 缩放还原了，树宽也还原
+      set_tree_width(TREE_COLS)
     end,
   })
 
@@ -248,6 +278,10 @@ function M.open()
     vim.defer_fn(function()
       if not vim.api.nvim_buf_is_valid(buf) then
         return
+      end
+      -- 按缩放比例折算，让树的物理宽度和另外两种启动方式一致
+      if vim.g.neovide then
+        set_tree_width(math.floor(TREE_COLS / DASHBOARD_SCALE + 0.5))
       end
       if vim.api.nvim_win_is_valid(win) then
         pcall(vim.api.nvim_set_current_win, win)
