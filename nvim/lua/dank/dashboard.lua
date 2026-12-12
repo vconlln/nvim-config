@@ -10,9 +10,11 @@ local M = {}
 local p = require("dank.palette")
 local ns = vim.api.nvim_create_namespace("dank-dashboard")
 
--- 启动屏整体放大的倍数；树的列宽要按这个比例折算，
--- 否则同样 32 列在更小的网格里会占到 17%（其它启动方式只有 14%），看着偏宽。
-local DASHBOARD_SCALE = 1.2
+-- 启动屏的缩放倍数。
+-- 1.0 = 和「打开文件后」完全一致（字号、树宽、排版一模一样），推荐。
+-- 想让启动屏更震撼可以调到 1.15~1.2，树的列宽会自动按比例折算，
+-- 保证占屏比例不变。
+local DASHBOARD_SCALE = 1.0
 local TREE_COLS = 32 -- 与 nvim-tree 的 view.width、layout 的 TREE_WIDTH 保持一致
 
 local function tree_window()
