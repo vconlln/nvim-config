@@ -64,6 +64,9 @@ cmd("<leader>w=", "<C-w>=", "均分窗口")
 
 -- ── 文件树 / 布局 / 终端 ────────────────────────────────────────────────
 cmd("<leader>e", "<cmd>NvimTreeToggle<cr>", "文件树")
+cmd("<leader>fd", function()
+  require("dank.picker").dirs()
+end, "跳到指定目录")
 cmd("<C-n>", "<cmd>NvimTreeToggle<cr>", "文件树")
 cmd("<leader>x", "<cmd>bdelete<cr>", "关闭当前缓冲区")
 cmd("<leader>ch", "<cmd>Telescope keymaps<cr>", "快捷键速查")
