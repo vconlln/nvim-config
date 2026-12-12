@@ -71,6 +71,8 @@ cmd("<leader>fD", function()
   require("dank.picker").input_dir()
 end, "输入绝对路径跳目录")
 cmd("<C-n>", "<cmd>NvimTreeToggle<cr>", "文件树")
+-- 树开着就聚焦、没开就打开并聚焦（纯「跳过去」语义）
+cmd("<leader>E", "<cmd>NvimTreeFocus<cr>", "跳到文件树")
 cmd("<leader>x", "<cmd>bdelete<cr>", "关闭当前缓冲区")
 cmd("<leader>ch", "<cmd>Telescope keymaps<cr>", "快捷键速查")
 cmd("<leader>ide", function()
