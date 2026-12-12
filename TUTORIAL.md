@@ -55,6 +55,9 @@ mkdir -p ~/.config/neovide && cp ~/nvim-config/neovide/config.toml ~/.config/neo
 依赖：Neovim ≥ 0.11（在 0.12.6 上开发）、Nerd Font（`JetBrainsMono Nerd Font`、`CaskaydiaCove Nerd Font`）、
 `git`、`rg`、`fd`（可选）、`gcc` + `tree-sitter` CLI；语言服务器由 mason 首次启动静默安装（lua-language-server / pyright / clangd）。
 
+Windows：跑 `install.ps1`——备份 + 目录联接 `%LOCALAPPDATA%\nvim` + 复制 `neovide/config.windows.toml`；
+Windows 下 Neovide 用 `frame = "full"`，`none` 会让窗口没法拖动。
+
 ## 2. 模式
 
 Vim 把按键当命令，同一个字母在不同状态下意思不同——换来的是普通模式不需要 Ctrl/Alt 组合键，才有 `daw`、`ci"`、`5dd` 这种一个动作改一片的语法。
@@ -75,7 +78,7 @@ Normal ──: / ?──▶ Command-line ──Esc──▶ Normal
 ```
 
 - `Esc` 永远回普通模式；本配置在普通模式把 `Esc` 映射成"清搜索高亮"，多按几下没副作用。
-- `q` 不是退出，普通模式下 `q` 开始录宏。退出是 `空格 q`（关窗口）或 `:q`；`Q` 被禁用。
+- `q` 不是退出，普通模式下 `q` 开始录宏；退出用 `空格 Q`（全部退出，丢未保存）或 `:q`。`Q` 被禁用。
 
 ### 2.1 第一天只记这 5 个键
 
@@ -97,7 +100,7 @@ Normal ──: / ?──▶ Command-line ──Esc──▶ Normal
 | `Ctrl+P` / `Ctrl+Shift+F` / `Ctrl+F` | `<C-p>` / `空格 f g` / `空格 f z` |
 | `Ctrl+B` 侧栏 / `Ctrl+/` 注释 | `<C-n>`（或 `空格 e`）/ `<C-/>` |
 | `F12` / `Shift+F12` / `F2` / `Shift+Alt+F` | `gd` / `grr` / `空格 r n` / `空格 f m` |
-| `Ctrl+` 反引号 终端 / `Ctrl+\` 分屏 | `<C-\>`（或 `空格 t`）/ `空格 v` |
+| `Ctrl`+反引号 开终端 / `Ctrl`+反斜杠 分屏 | `<C-\>`（或 `空格 t`）/ `空格 v` |
 | `Ctrl+Tab` 切标签 / 鼠标拖选、点击、右键 | `<Tab>` / `<S-Tab>`；鼠标直接可用（`mouse=a`） |
 
 ## 3. 移动
@@ -117,7 +120,7 @@ Normal ──: / ?──▶ Command-line ──Esc──▶ Normal
 | `<C-d>` / `<C-u>` | 下半页 / 上半页 | down / up |
 | `<C-f>` / `<C-b>` / `<C-e>` / `<C-y>` | 整页 / 滚一行 | 看上下文 |
 | `zz` / `zt` / `zb` | 光标行居中 / 顶 / 底 | `n` 自带 `zz` |
-| `m a` / `'a` | 打标记 / 跳回 | 反引号跳回上次位置 |
+| `ma` / `'a` | 打标记 / 跳回 | mark |
 
 `f` / `t` 图解（光标在行首）：
 
@@ -165,7 +168,7 @@ ciw / yap              " 改掉光标下的词（最常用）/ 复制一整段�
 | --- | --- | --- |
 | `iw` / `aw` | 一个词 / 词加空格 | `ciw` 改词 |
 | `i(` `i)` `ib` / `i[` `i{` `i<` | 对应括号内部 | `ci(` `di{` |
-| `i"` `i'` 反引号内 | 引号内部 | `ci"` 改字符串 |
+| `i"` / `i'`（反引号同理） | 引号内部 | `ci"` 改字符串 |
 | `ip` / `ap` / `it` / `at` | 段 / 段加空行 / 标签内部 / 整个标签 | `dap` `cit` |
 | `ii` `ai` / `aa` `ia`（mini.ai） | 同缩进级别的块 / 函数参数 | `dii` `cia` |
 
@@ -215,7 +218,7 @@ ciw / yap              " 改掉光标下的词（最常用）/ 复制一整段�
 
 | 正则写法 | 含义 |
 | --- | --- |
-| `\v` | very magic，后面 `(){}|+` 不用转义，推荐每个替换都加 |
+| `\v` | very magic，后面 `()` `{}` `+` 都不用转义，推荐每个替换都加 |
 | `\<` `\>` / `\d` `\w` `\s` | 词边界 / 数字、词字符、空白 |
 | `\(` `\)` `\1` / `\{-}` / `\zs` `\ze` | 分组、反向引用 / 非贪婪 / 只替换中间那截 |
 
@@ -246,7 +249,7 @@ loclist 用 `:lopen`）；`空格 f z` 只在当前 buffer 模糊搜。
 │   文件树     │        代码          │   终端     │
 │  (nvim-tree) │     (当前 buffer)    │(:terminal) │
 └──────────────┴──────────────────────┴────────────┘
-     42 列              自适应               70 列
+     32 列              自适应               70 列
 ```
 
 宽度在 `lua/dank/layout.lua` 顶部（`TREE_WIDTH` / `RIGHT_TERM_WIDTH`）。左列**不能**再塞
@@ -265,7 +268,7 @@ loclist 用 `:lopen`）；`空格 f z` 只在当前 buffer 模糊搜。
 | `<C-p>` / `空格 f f` | 查找文件（含隐藏） |
 | `空格 f g` / `空格 f a` | 全文搜索 / 搜全部文件（含 gitignore、隐藏） |
 | `空格 f r` / `空格 f b` | 最近打开 / buffer 列表（`<C-d>` 删） |
-| `空格 f c` | 编辑本配置（cwd 切到 `~/.config/nvim`） |
+| `空格 f c` | 编辑本配置（在 `~/.config/nvim` 里找文件） |
 | `空格 f h` / `空格 f k` | 帮助文档 / 按键一览 |
 | `空格 f s` / `空格 f S` | 文档符号 / 全工程符号 |
 | `空格 f t` / `空格 f z` | 切换配色（带预览）/ 当前文件内模糊搜索 |
@@ -343,8 +346,8 @@ normal 模式下 `j` / `k` / `q` 也能用，`<C-q>` 把结果全送进 quickfix
 | help_tags / keymaps | `空格 f h` / `空格 f k` | 下拉样式（dropdown） |
 | document / workspace symbols | `空格 f s` / `空格 f S` | 当前文件大纲 / 全工程符号 |
 
-`空格 f d` 用 `fd`（没有就 `find`）列出所有子目录，选中回车后 `cd` 过去、树根同步；
-`空格 f D` 是带目录补全的输入框，适合跳到项目外面。
+`空格 f d` 优先用 `fd` 枚举子目录，没有就退回 Lua 递归（不用 `find`——Windows 的 `find.exe` 是
+另一个程序），选中回车后 `cd` 过去、树根同步；`空格 f D` 是带目录补全的输入框，适合跳到项目外面。
 
 文件树（nvim-tree）按键：
 
@@ -376,7 +379,7 @@ oil 是另一种玩法：`-` 或 `空格 o` 打开，把目录渲染成 buffer�
 | `clangd` | C / C++ | `--background-index --clang-tidy --header-insertion=iwyu` |
 
 三者由 mason 首次启动静默安装，`options.lua` 把 `~/.local/share/nvim/mason/bin` 加进了
-PATH——不加的话 pyright 永远起不来（踩过的坑）。状态栏右侧显示当前 buffer 连上的服务器名
+PATH——不加的话 pyright 永远起不来（踩过的坑）。状态栏里显示当前 buffer 连上的服务器名
 （lualine 的 `lsp_clients`），没有名字就是没连上，查 14.3。语义高亮被主动关掉
 （`semanticTokensProvider = nil`），配色统一交给 Treesitter，避免两套打架。
 
@@ -403,18 +406,16 @@ mason 是二进制安装器：`空格 M` 打开面板，`i` 安装光标下的�
 
 ## 10. Git
 
-gitsigns 在 signcolumn 显示改动（`▎`），不抢行号列；映射都是 buffer-local，只在 git 仓库
-的文件上生效。
+gitsigns 在 signcolumn 显示改动（`▎`），不抢行号列；映射都是 buffer-local，只在 git 仓库的文件上生效。
 
 | 键 | 作用 |
 | --- | --- |
 | `]h` / `[h` | 下 / 上一个改动块 |
-| `空格 g p` / `g s` / `g r` | 预览 / 暂存 / 还原改动块 |
-| `空格 g S` / `空格 g d` | 暂存整个文件 / 与工作区 diff |
+| `空格 g p` / `g s` / `g r` / `g S` / `g d` | 预览 / 暂存 / 还原 / 暂存整个文件 / 与工作区 diff |
 | `空格 g b` / `g t` | 当前行完整 blame / 行尾 blame 开关 |
 | `空格 g c` / `空格 g T` | 提交记录 / 状态（Telescope，回车看 diff） |
 
-没有内置 lazygit，需要就自己加插件（见 13.2）。
+没有内置 lazygit，需要就自己加插件（见第 13 节）。
 
 ## 11. 终端与运行
 
@@ -424,8 +425,7 @@ gitsigns 在 signcolumn 显示改动（`▎`），不抢行号列；映射都是
 | --- | --- |
 | `<C-\>` | 浮动终端开关（普通模式和终端模式都能按） |
 | `空格 t` / `空格 T` | 垂直终端（宽 20，贴右）/ 浮动终端（自适应全屏） |
-| `<C-x>` / `Esc`（终端里） | 回到普通模式（映射成 `<C-\><C-n>`） |
-| `<C-h/j/k/l>`（终端里） | 直接切窗口 |
+| `<C-x>` / `Esc` / `<C-h/j/k/l>`（终端里） | 回普通模式（映射成 `<C-\><C-n>`）/ 切窗口 |
 
 `F5` 运行当前文件：先自动 `:write`，再在浮动终端里 `clear` + 执行，结束进插入模式。
 
@@ -433,10 +433,10 @@ gitsigns 在 signcolumn 显示改动（`▎`），不抢行号列；映射都是
 | --- | --- |
 | python / javascript / typescript | `python3 <file>` / `node <file>` / `npx tsx <file>` |
 | c / cpp | `gcc <file> -o <stem> && ./<stem>` / `g++ <file> -std=c++17 ...` |
-| go / rust | `go run <file>` / `cargo run`（跑当前目录的 Cargo 项目） |
-| sh / lua | `bash <file>` / `lua <file>` |
+| go / rust / sh / lua | `go run <file>` / `cargo run`（跑当前目录 Cargo 项目）/ `bash <file>` / `lua <file>` |
 
-没保存成文件、或 filetype 不在表里，会弹通知说缺什么。命令表在 `lua/dank/run.lua` 的
+没保存成文件、或 filetype 不在表里，会弹通知说缺什么。命令用绝对路径，终端 cwd 不影响结果；Windows
+上自动换成 `python`、编译产物带 `.exe`、路径带空格自动加引号。命令表在 `lua/dank/run.lua` 的
 `commands` 里，加语言就往里加一条。
 
 ## 12. 启动与目录
@@ -447,19 +447,16 @@ gitsigns 在 signcolumn 显示改动（`▎`），不抢行号列；映射都是
 | `neovide ~/项目` | `cd` 过去，200 ms 后自动摆好三栏 IDE 布局，不显示启动屏 |
 | `neovide file.py` | 打开文件，250 ms 后补上左侧文件树 |
 
-上次目录存在 `stdpath("state")/last_dir`，退出时写入，下次 `cd` 回去（`lua/dank/startup.lua`）。
-`空格 c d` 随时看 workdir。
+上次目录存在 `stdpath("state")/last_dir`，退出时写入，下次 `cd` 回去（`lua/dank/startup.lua`）；`空格 c d` 随时看 workdir。
 
 启动屏按键：`f` 查找文件、`r` 最近打开、`g` 全文搜索、`n` 新建、`e` 文件树、`c` 编辑配置、
 `q` 退出、`L` Lazy、`?` 键位表、`<CR>` 等同 `f`。
 
-- 文案是 figlet `ANSI Shadow` 的 `Vc0n1Ln`，在 `lua/dank/dashboard.lua` 顶部的 `header` 表里。
-  换文案：`pyfiglet -f "ANSI Shadow" "你的字"` 按行替换；别用"逐字符复制两遍"放大，
-  `╗╔╝╚` 会叠成双影。
-- **缩放**在同一文件第 17 行 `local DASHBOARD_SCALE = 1.0`，改成 `1.15`–`1.2` 让启动屏更大
-  （只影响 Neovide，靠 `neovide_scale_factor` 整体放大，关闭时还原）；树宽
-  `TREE_COLS = 32` 会按比例折算，占屏比例不变。默认 1.0 是刻意的：和打开文件后的字号、
-  树宽完全一致，切换不跳。窗口太窄时头部降级成一行文字，不会被裁。
+- 文案是 figlet `ANSI Shadow` 的 `Vc0n1Ln`，在 `lua/dank/dashboard.lua` 顶部的 `header` 表里。换文案：
+  `pyfiglet -f "ANSI Shadow" "你的字"` 按行替换；别用"逐字符复制两遍"放大，`╗╔╝╚` 会叠成双影。
+- **缩放**在同一文件第 17 行 `local DASHBOARD_SCALE = 1.0`，改成 `1.15`–`1.2` 让启动屏更大（只影响
+  Neovide，靠 `neovide_scale_factor` 整体放大，关闭时还原）；树宽 `TREE_COLS = 32` 会按比例折算，
+  占屏比例不变。默认 1.0 是刻意的：和打开文件后的字号、树宽完全一致，切换不跳。
 
 ## 13. 改配置
 
@@ -480,19 +477,14 @@ nvim/
 | 缩进、行号、搜索行为 | `lua/config/options.lua` |
 | 颜色 | `lua/dank/palette.lua` |
 | 插件增删 | `lua/plugins/*.lua`（新建文件也会被 `{ import = "plugins" }` 收） |
-| 启动屏文案 / 缩放 | `lua/dank/dashboard.lua` |
-| 三栏宽度 | `lua/dank/layout.lua` 顶部常量 |
+| 启动屏文案 / 缩放 / 三栏宽度 | `lua/dank/dashboard.lua` / `lua/dank/layout.lua` 顶部常量 |
 | 语言服务器 / Neovide 动效 | `lua/plugins/lsp.lua` / `lua/config/neovide.lua` |
 
 **换配色**：`palette.lua` 是一个 Lua table，`bg0`–`bg4`、`border`、`comment`、`fg*` 管界面
-层次，`red`/`green`/`blue`/`purple`… 管语法（对应 base46 的 base_16）。改一个值，语法、
-lualine、补全菜单、文件树、终端 ANSI 色、启动屏渐变全部跟着变，因为它们都从这张表读。
-改完 `:so ~/.config/nvim/colors/dankaurora.lua` 立即生效，或重启；想换 base46 其它主题，
-把那个主题的 `base_30` / `base_16` 数值填进来即可。
-
-```lua
-green = "#7fd88f",   -- 强调色从 One Dark 的绿换成更亮的青
-```
+层次，`red`/`green`/`blue`/`purple`… 管语法（对应 base46 的 base_16）。改一个值（比如
+`green = "#7fd88f"`），语法、lualine、补全菜单、文件树、终端 ANSI 色、启动屏渐变全部跟着变，
+因为它们都从这张表读。改完 `:so ~/.config/nvim/colors/dankaurora.lua` 立即生效，或重启；
+想换 base46 其它主题，把那个主题的 `base_30` / `base_16` 数值填进来即可。
 
 **加插件**：在 `lua/plugins/` 新建文件，返回 lazy spec。能懒加载就懒加载（`cmd` / `event` /
 `keys`），`desc` 一定写（which-key 靠它），优先 `opts`，需要额外高亮才写 `config`；加完
@@ -500,25 +492,21 @@ green = "#7fd88f",   -- 强调色从 One Dark 的绿换成更亮的青
 
 ```lua
 -- lua/plugins/lazygit.lua
-return {
-  { "kdheepak/lazygit.nvim", cmd = "Lazygit",
-    keys = { { "<leader>gg", "<cmd>Lazygit<cr>", desc = "lazygit" } } },
-}
+return { { "kdheepak/lazygit.nvim", cmd = "Lazygit",
+  keys = { { "<leader>gg", "<cmd>Lazygit<cr>", desc = "lazygit" } } } }
 ```
 
 **改键**：改 `lua/config/keymaps.lua`，改完重启。`vim.g.mapleader = " "` 必须写在任何映射
 之前，所以它待在 `init.lua` 第一段。
 
 ```lua
-vim.keymap.set("n", "<leader>tt", function()
-  vim.notify("hello", vim.log.levels.INFO, { title = "测试" })
-end, { silent = true, desc = "测试通知" })
+vim.keymap.set("n", "<leader>tt", function() vim.notify("hello", vim.log.levels.INFO, { title = "测试" }) end,
+  { silent = true, desc = "测试通知" })
 ```
 
-**lazy-lock.json** 是版本锁：每个插件锁到一个 commit。作用是回滚（`:Lazy restore`）、复现
-（别人 clone 装出一模一样的环境）、审计（diff 里看得见升级）。`:Lazy update` 更新并改写它，
-提交它 = 记录这次升级；`:Lazy sync` = install + update + clean；`checker.enabled = false`，
-不会自动提示更新。
+**lazy-lock.json** 是版本锁：每个插件锁到一个 commit。作用是回滚（`:Lazy restore`）、复现（别人
+clone 装出一模一样的环境）、审计（diff 里看得见升级）。`:Lazy update` 更新并改写它，提交它 = 记录
+这次升级；`:Lazy sync` = install + update + clean；`checker.enabled = false`，不会自动提示更新。
 
 ## 14. 排错
 
@@ -528,23 +516,15 @@ end, { silent = true, desc = "测试通知" })
 
 ### 14.1 E5248：启动刷一屏错误
 
-```
-E5248: Invalid character in option: ...
-```
-
-只在 Neovide 里出现，是 `guicursor` 的闪烁参数写错了。`options.lua` 里必须是
-`n-v-c:block-blinkwait600-blinkon500-blinkoff400` 这种**用 `-` 连接**的形式；写成
-`a:blinkwait600:...` 会被当成高亮组名，刷 36 条 E5248 并卡在"按 ENTER 继续"。
+报 `E5248: Invalid character in option`，只在 Neovide 里出现，是 `guicursor` 的闪烁参数写错了。
+`options.lua` 里必须是 `n-v-c:block-blinkwait600-blinkon500-blinkoff400` 这种**用 `-` 连接**的
+形式；写成 `a:blinkwait600:...` 会被当成高亮组名，刷 36 条 E5248 并卡在"按 ENTER 继续"。
 
 ### 14.2 E155：未知的 sign
 
-```
-E155: Unknown sign: NvimTreeDiagnosticErrorIcon
-```
-
-来自 nvim-tree 的 `diagnostics.icons`。`define_sign` 会先 `sign_undefine` 再判空，图标**不能
-是空字符串**——空了 sign 就被删，下次绘制直接报 E155。给 error/warn/info/hint 都配真实
-字形（本配置 `󰅚 󰀪 󰋽 󰌶`）。
+报 `E155: Unknown sign: NvimTreeDiagnosticErrorIcon`，来自 nvim-tree 的 `diagnostics.icons`。
+`define_sign` 会先 `sign_undefine` 再判空，图标**不能是空字符串**——空了 sign 就被删，下次绘制
+直接报 E155。给 error/warn/info/hint 都配真实字形（本配置 `󰅚 󰀪 󰋽 󰌶`）。
 
 ### 14.3 LSP 不启动 / 没有补全
 
@@ -572,12 +552,9 @@ head -20`（正常 25–30 ms，变慢多半是插件没懒加载）。配置改
 是软链：`git -C ~/nvim-config checkout -- nvim/lua/config/keymaps.lua`。`install.sh` 每次安装
 会把旧配置备份成 `.bak-<时间戳>`；整体旧备份在 `~/.config/.neovide-rebuild-backup-<时间戳>/`。
 
-### 14.5 中文和边框错位
-
-`guifont` 顺序不能乱：`JetBrainsMono Nerd Font,Noto Sans CJK SC,Noto Color Emoji,
-CaskaydiaCove Nerd Font`。`CaskaydiaCove` 必须在最后——Neovide 对"模糊宽度"字符取列表靠后的
-字体，顺序错了 ASCII 艺术、边框、缩进线全歪；`linespace` 保持 0，设成 1 在缩放时会把状态栏
-挤出屏幕。
+- 中文/边框错位：`guifont` 里 `CaskaydiaCove` 必须放最后（Neovide 对"模糊宽度"字符取列表靠后的
+  字体），`linespace` 保持 0；Windows 用 `Microsoft YaHei` / `Segoe UI Emoji` 兜底（见 `options.lua`）。
+  顺序错了 ASCII 艺术、边框、缩进线会歪，状态栏会被挤出屏幕。
 
 ## 15. 附录
 
@@ -589,12 +566,9 @@ CaskaydiaCove Nerd Font`。`CaskaydiaCove` 必须在最后——Neovide 对"模�
 | `:e 文件` / `:cd 目录` / `:pwd` | 打开 / 切目录 / 看目录 |
 | `:bd` / `:ls` / `:b 名字` | 关 buffer / 列 buffer / 切 buffer |
 | `:sp` / `:vs` / `:only` | 水平 / 垂直分屏 / 只留当前窗口 |
-| `:tabnew` / `gt` / `gT` | 新 tab / 下一个 / 上一个 |
 | `:%s/a/b/g` / `:noh` | 全文替换 / 清搜索高亮 |
 | `:copen` / `:cn` / `:cp` | 打开 quickfix / 下一项 / 上一项 |
 | `:lopen` / `:lclose` | loclist（`空格 d q` 的结果在这） |
-| `:m +1` / `:m -2` | 当前行下移 / 上移 |
-| `:set nu!` / `:set wrap!` | 开关行号 / 换行 |
 | `:Lazy` / `:Mason` / `:checkhealth` | 插件 / LSP 安装器 / 体检 |
 | `:ConformInfo` / `:TSUpdate` | 当前 formatter / 更新解析器 |
 | `:messages` / `:reg` / `:marks` | 消息 / 寄存器 / 标记 |
@@ -617,4 +591,4 @@ CaskaydiaCove Nerd Font`。`CaskaydiaCove` 必须在最后——Neovide 对"模�
 
 ---
 
-全文共 XXX 行（`wc -l TUTORIAL.md`）。
+全文共 594 行（`wc -l TUTORIAL.md`）。
