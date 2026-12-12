@@ -1,0 +1,500 @@
+-- ═══════════════════════════════════════════════════════════════════════
+--  Neovim 配色 · 语法着色照搬 NvChad base46 的 onedark 映射
+--  颜色全部来自 lua/dank/palette.lua
+-- ═══════════════════════════════════════════════════════════════════════
+
+local p = require("dank.palette")
+local blend = p.blend
+
+vim.o.background = "dark"
+vim.cmd("hi clear")
+if vim.fn.exists("syntax_on") == 1 then
+  vim.cmd("syntax reset")
+end
+vim.g.colors_name = "dankaurora"
+
+local function hi(group, spec)
+  vim.api.nvim_set_hl(0, group, spec)
+end
+
+local function link(group, target)
+  vim.api.nvim_set_hl(0, group, { link = target })
+end
+
+-- ── 终端 ANSI 16 色（One Dark 官方色板） ───────────────────────────────
+local term = {
+  "#282c34",
+  "#e06c75",
+  "#98c379",
+  "#e5c07b",
+  "#61afef",
+  "#c678dd",
+  "#56b6c2",
+  "#abb2bf",
+  "#5c6370",
+  "#e06c75",
+  "#98c379",
+  "#e5c07b",
+  "#61afef",
+  "#c678dd",
+  "#56b6c2",
+  "#ffffff",
+}
+for i, c in ipairs(term) do
+  vim.g["terminal_color_" .. (i - 1)] = c
+end
+
+-- ═══════════════════════════════════════════════════════════════════════
+--  编辑器基础
+-- ═══════════════════════════════════════════════════════════════════════
+hi("Normal", { fg = p.fg, bg = p.bg0 })
+hi("NormalNC", { fg = p.fg_dim, bg = p.bg0 })
+hi("NormalFloat", { fg = p.fg, bg = p.bg1 })
+hi("FloatBorder", { fg = p.border, bg = p.bg1 })
+hi("FloatTitle", { fg = p.blue, bg = p.bg1, bold = true })
+hi("FloatFooter", { fg = p.comment, bg = p.bg1 })
+hi("WinSeparator", { fg = p.border })
+hi("VertSplit", { link = "WinSeparator" })
+
+hi("Cursor", { fg = p.bg0, bg = p.fg })
+hi("lCursor", { link = "Cursor" })
+hi("CursorIM", { link = "Cursor" })
+hi("TermCursor", { link = "Cursor" })
+hi("TermCursorNC", { fg = p.bg0, bg = p.muted })
+
+hi("LineNr", { fg = p.comment })
+hi("LineNrAbove", { fg = p.comment })
+hi("LineNrBelow", { fg = p.comment })
+hi("CursorLineNr", { fg = p.fg_bright, bold = true })
+hi("CursorLine", { bg = p.bg2 })
+hi("CursorLineSign", { bg = p.bg2 })
+hi("CursorLineFold", { bg = p.bg2 })
+hi("CursorColumn", { bg = p.bg2 })
+hi("ColorColumn", { bg = p.bg2 })
+hi("SignColumn", { bg = p.none })
+hi("FoldColumn", { fg = p.comment, bg = p.none })
+hi("Folded", { fg = p.comment, bg = p.bg1 })
+
+hi("Directory", { fg = p.blue })
+hi("Title", { fg = p.blue, bold = true })
+hi("NonText", { fg = p.bg4 })
+hi("EndOfBuffer", { fg = p.bg0 })
+hi("SpecialKey", { fg = p.muted })
+hi("Whitespace", { fg = p.bg4 })
+hi("Conceal", { fg = p.muted })
+hi("MatchParen", { fg = p.fg_bright, bg = p.bg4, bold = true })
+
+-- ── 提示 / 消息 ─────────────────────────────────────────────────────────
+hi("ErrorMsg", { fg = p.red, bold = true })
+hi("WarningMsg", { fg = p.yellow })
+hi("ModeMsg", { fg = p.fg_dim, bold = true })
+hi("MoreMsg", { fg = p.green })
+hi("Question", { fg = p.green })
+hi("MsgArea", { fg = p.fg_dim })
+hi("MsgSeparator", { fg = p.border, bg = p.bg1 })
+
+-- ── 选择 / 搜索 ────────────────────────────────────────────────────────
+hi("Visual", { fg = p.fg_bright, bg = p.bg4 })
+hi("VisualNOS", { link = "Visual" })
+hi("Search", { fg = p.fg_bright, bg = blend(p.yellow, p.bg0, 0.30) })
+hi("IncSearch", { fg = p.bg0, bg = p.yellow, bold = true })
+hi("CurSearch", { link = "IncSearch" })
+hi("Substitute", { fg = p.bg0, bg = p.aqua })
+
+-- ── 弹出菜单（补全） ───────────────────────────────────────────────────
+hi("Pmenu", { fg = p.fg, bg = p.bg1 })
+hi("PmenuSel", { fg = p.fg_bright, bg = p.bg4, bold = true })
+hi("PmenuKind", { fg = p.blue, bg = p.bg1 })
+hi("PmenuKindSel", { fg = p.blue, bg = p.bg4 })
+hi("PmenuExtra", { fg = p.comment, bg = p.bg1 })
+hi("PmenuExtraSel", { fg = p.comment, bg = p.bg4 })
+hi("PmenuSbar", { bg = p.bg2 })
+hi("PmenuThumb", { bg = p.border })
+hi("WildMenu", { fg = p.bg0, bg = p.blue })
+hi("PmenuMatch", { fg = p.blue, bold = true })
+hi("PmenuMatchSel", { fg = p.blue, bold = true })
+
+-- ── 状态栏 / 标签页 ────────────────────────────────────────────────────
+hi("StatusLine", { fg = p.fg, bg = p.bg1 })
+hi("StatusLineNC", { fg = p.comment, bg = p.bg0 })
+hi("StatusLineTerm", { link = "StatusLine" })
+hi("StatusLineTermNC", { link = "StatusLineNC" })
+hi("TabLine", { fg = p.comment, bg = p.bg1 })
+hi("TabLineFill", { bg = p.bg1 })
+hi("TabLineSel", { fg = p.fg_bright, bg = p.bg0, bold = true })
+hi("WinBar", { fg = p.fg_dim, bg = p.none })
+hi("WinBarNC", { fg = p.comment, bg = p.none })
+
+-- ── diff ───────────────────────────────────────────────────────────────
+hi("DiffAdd", { bg = blend(p.green, p.bg0, 0.14) })
+hi("DiffChange", { bg = blend(p.yellow, p.bg0, 0.12) })
+hi("DiffDelete", { bg = blend(p.red, p.bg0, 0.14) })
+hi("DiffText", { bg = blend(p.blue, p.bg0, 0.24) })
+hi("Added", { fg = p.green })
+hi("Changed", { fg = p.yellow })
+hi("Removed", { fg = p.red })
+
+-- ── 拼写 ───────────────────────────────────────────────────────────────
+hi("SpellBad", { sp = p.red, undercurl = true })
+hi("SpellCap", { sp = p.yellow, undercurl = true })
+hi("SpellLocal", { sp = p.blue, undercurl = true })
+hi("SpellRare", { sp = p.aqua, undercurl = true })
+
+hi("QuickFixLine", { bg = p.bg2 })
+hi("qfFileName", { fg = p.fg_dim })
+hi("qfLineNr", { fg = p.comment })
+
+-- ═══════════════════════════════════════════════════════════════════════
+--  传统语法组（base46/integrations/syntax.lua 的映射）
+-- ═══════════════════════════════════════════════════════════════════════
+hi("Comment", { fg = p.comment, italic = true })
+hi("Constant", { fg = p.orange })
+hi("String", { fg = p.green })
+hi("Character", { fg = p.red })
+hi("Number", { fg = p.orange })
+hi("Float", { fg = p.orange })
+hi("Boolean", { fg = p.orange })
+hi("Identifier", { fg = p.red })
+hi("Function", { fg = p.blue })
+hi("Statement", { fg = p.red })
+hi("Conditional", { fg = p.purple })
+hi("Repeat", { fg = p.yellow })
+hi("Label", { fg = p.yellow })
+hi("Exception", { fg = p.red })
+hi("Keyword", { fg = p.purple })
+hi("Operator", { fg = p.fg })
+hi("PreProc", { fg = p.yellow })
+hi("Include", { fg = p.blue })
+hi("Define", { fg = p.purple })
+hi("Macro", { fg = p.purple })
+hi("PreCondit", { fg = p.yellow })
+hi("Type", { fg = p.yellow })
+hi("StorageClass", { fg = p.yellow })
+hi("Structure", { fg = p.purple })
+hi("Typedef", { fg = p.yellow })
+hi("Special", { fg = p.aqua })
+hi("SpecialChar", { fg = p.brown })
+hi("Tag", { fg = p.yellow })
+hi("Delimiter", { fg = p.brown })
+hi("SpecialComment", { fg = p.comment, bold = true })
+hi("Debug", { fg = p.orange })
+hi("Underlined", { fg = p.blue, underline = true })
+hi("Ignore", { fg = p.muted })
+hi("Error", { fg = p.red, bold = true })
+hi("Todo", { fg = p.yellow, bg = p.bg2, bold = true })
+
+-- ═══════════════════════════════════════════════════════════════════════
+--  Treesitter（base46/integrations/treesitter.lua 的映射）
+-- ═══════════════════════════════════════════════════════════════════════
+hi("@variable", { fg = p.fg })
+hi("@variable.builtin", { fg = p.orange })
+hi("@variable.parameter", { fg = p.red })
+hi("@variable.member", { fg = p.red })
+hi("@variable.member.key", { fg = p.red })
+hi("@module", { fg = p.red })
+hi("@constant", { fg = p.orange })
+hi("@constant.builtin", { fg = p.orange })
+hi("@constant.macro", { fg = p.red })
+hi("@label", { fg = p.yellow })
+hi("@string", { fg = p.green })
+hi("@string.regex", { fg = p.aqua })
+hi("@string.regexp", { fg = p.aqua })
+hi("@string.escape", { fg = p.aqua })
+hi("@string.special", { fg = p.aqua })
+hi("@character", { fg = p.red })
+hi("@character.special", { fg = p.brown })
+hi("@number", { fg = p.orange })
+hi("@number.float", { fg = p.orange })
+hi("@float", { fg = p.orange })
+hi("@boolean", { fg = p.orange })
+hi("@annotation", { fg = p.brown })
+hi("@attribute", { fg = p.yellow })
+hi("@error", { fg = p.red })
+hi("@keyword", { fg = p.purple })
+hi("@keyword.function", { fg = p.purple })
+hi("@keyword.return", { fg = p.purple })
+hi("@keyword.operator", { fg = p.purple })
+hi("@keyword.conditional", { fg = p.purple })
+hi("@keyword.conditional.ternary", { fg = p.purple })
+hi("@keyword.exception", { fg = p.red })
+hi("@keyword.repeat", { fg = p.yellow })
+hi("@keyword.storage", { fg = p.yellow })
+hi("@keyword.directive", { fg = p.yellow })
+hi("@keyword.directive.define", { fg = p.purple })
+hi("@keyword.import", { fg = p.blue })
+hi("@keyword.type", { fg = p.yellow })
+hi("@include", { fg = p.blue })
+hi("@define", { fg = p.purple })
+hi("@preproc", { fg = p.yellow })
+hi("@function", { fg = p.blue })
+hi("@function.builtin", { fg = p.blue })
+hi("@function.call", { fg = p.blue })
+hi("@function.macro", { fg = p.red })
+hi("@function.method", { fg = p.blue })
+hi("@function.method.call", { fg = p.blue })
+hi("@constructor", { fg = p.aqua })
+hi("@operator", { fg = p.fg })
+hi("@reference", { fg = p.fg })
+hi("@punctuation", { fg = p.fg })
+hi("@punctuation.bracket", { fg = p.brown })
+hi("@punctuation.delimiter", { fg = p.brown })
+hi("@punctuation.special", { fg = p.aqua })
+hi("@symbol", { fg = p.green })
+hi("@tag", { fg = p.yellow })
+hi("@tag.attribute", { fg = p.red })
+hi("@tag.delimiter", { fg = p.brown })
+hi("@type", { fg = p.yellow })
+hi("@type.builtin", { fg = p.yellow })
+hi("@type.qualifier", { fg = p.purple })
+hi("@type.definition", { fg = p.yellow })
+hi("@property", { fg = p.red })
+hi("@field", { fg = p.red })
+hi("@field.key", { fg = p.red })
+hi("@namespace", { fg = p.red })
+hi("@parameter", { fg = p.red })
+hi("@comment", { fg = p.comment, italic = true })
+hi("@comment.documentation", { fg = p.comment, italic = true })
+hi("@comment.error", { fg = p.red, bold = true })
+hi("@comment.warning", { fg = p.yellow, bold = true })
+hi("@comment.todo", { fg = p.yellow, bg = p.bg2, bold = true })
+hi("@comment.note", { fg = p.aqua, bold = true })
+
+-- markup
+hi("@markup.heading", { fg = p.blue, bold = true })
+hi("@markup.heading.1", { fg = p.blue, bold = true })
+hi("@markup.heading.2", { fg = p.purple, bold = true })
+hi("@markup.heading.3", { fg = p.aqua, bold = true })
+hi("@markup.italic", { italic = true })
+hi("@markup.bold", { bold = true })
+hi("@markup.strikethrough", { strikethrough = true })
+hi("@markup.underline", { underline = true })
+hi("@markup.link", { fg = p.red })
+hi("@markup.link.label", { fg = p.aqua })
+hi("@markup.link.url", { fg = p.orange, underline = true })
+hi("@markup.raw", { fg = p.orange })
+hi("@markup.raw.block", { fg = p.orange })
+hi("@markup.list", { fg = p.red })
+hi("@markup.list.checked", { fg = p.green })
+hi("@markup.list.unchecked", { fg = p.comment })
+hi("@markup.quote", { fg = p.comment, italic = true })
+hi("@markup.math", { fg = p.aqua })
+hi("@diff.plus", { fg = p.green })
+hi("@diff.minus", { fg = p.red })
+hi("@diff.delta", { fg = p.yellow })
+
+-- ═══════════════════════════════════════════════════════════════════════
+--  LSP / 诊断
+-- ═══════════════════════════════════════════════════════════════════════
+hi("DiagnosticError", { fg = p.red })
+hi("DiagnosticWarn", { fg = p.yellow })
+hi("DiagnosticInfo", { fg = p.blue })
+hi("DiagnosticHint", { fg = p.aqua })
+hi("DiagnosticOk", { fg = p.green })
+hi("DiagnosticVirtualTextError", { fg = p.red, bg = blend(p.red, p.bg0, 0.10) })
+hi("DiagnosticVirtualTextWarn", { fg = p.yellow, bg = blend(p.yellow, p.bg0, 0.08) })
+hi("DiagnosticVirtualTextInfo", { fg = p.blue, bg = blend(p.blue, p.bg0, 0.08) })
+hi("DiagnosticVirtualTextHint", { fg = p.aqua, bg = blend(p.aqua, p.bg0, 0.08) })
+hi("DiagnosticUnderlineError", { sp = p.red, undercurl = true })
+hi("DiagnosticUnderlineWarn", { sp = p.yellow, undercurl = true })
+hi("DiagnosticUnderlineInfo", { sp = p.blue, undercurl = true })
+hi("DiagnosticUnderlineHint", { sp = p.aqua, undercurl = true })
+hi("DiagnosticFloatingError", { fg = p.red })
+hi("DiagnosticFloatingWarn", { fg = p.yellow })
+hi("DiagnosticFloatingInfo", { fg = p.blue })
+hi("DiagnosticFloatingHint", { fg = p.aqua })
+hi("DiagnosticSignError", { fg = p.red })
+hi("DiagnosticSignWarn", { fg = p.yellow })
+hi("DiagnosticSignInfo", { fg = p.blue })
+hi("DiagnosticSignHint", { fg = p.aqua })
+hi("DiagnosticDeprecated", { sp = p.red, strikethrough = true })
+
+hi("LspReferenceText", { bg = blend(p.fg, p.bg0, 0.10) })
+hi("LspReferenceRead", { bg = blend(p.fg, p.bg0, 0.10) })
+hi("LspReferenceWrite", { bg = blend(p.yellow, p.bg0, 0.16) })
+hi("LspSignatureActiveParameter", { fg = p.yellow, bold = true })
+hi("LspInlayHint", { fg = p.comment, bg = p.bg1, italic = true })
+hi("LspCodeLens", { fg = p.comment })
+
+-- ═══════════════════════════════════════════════════════════════════════
+--  插件
+-- ═══════════════════════════════════════════════════════════════════════
+
+-- bufferline
+hi("BufferLineFill", { bg = p.bg1 })
+hi("BufferLineBackground", { fg = p.comment, bg = p.bg1 })
+hi("BufferLineBufferVisible", { fg = p.fg_dim, bg = p.bg1 })
+hi("BufferLineBufferSelected", { fg = p.fg_bright, bg = p.bg0, bold = true })
+hi("BufferLineCloseButton", { fg = p.comment, bg = p.bg1 })
+hi("BufferLineCloseButtonVisible", { fg = p.fg_dim, bg = p.bg1 })
+hi("BufferLineCloseButtonSelected", { fg = p.red, bg = p.bg0 })
+hi("BufferLineModified", { fg = p.yellow, bg = p.bg1 })
+hi("BufferLineModifiedVisible", { fg = p.yellow, bg = p.bg1 })
+hi("BufferLineModifiedSelected", { fg = p.yellow, bg = p.bg0 })
+hi("BufferLineSeparator", { fg = p.bg1, bg = p.bg1 })
+hi("BufferLineSeparatorVisible", { fg = p.bg1, bg = p.bg1 })
+hi("BufferLineSeparatorSelected", { fg = p.bg0, bg = p.bg0 })
+hi("BufferLineIndicatorSelected", { fg = p.blue, bg = p.bg0 })
+hi("BufferLineDiagnostic", { fg = p.yellow, bg = p.bg1 })
+hi("BufferLineDiagnosticVisible", { fg = p.yellow, bg = p.bg1 })
+hi("BufferLineDiagnosticSelected", { fg = p.yellow, bg = p.bg0, bold = true })
+hi("BufferLineDuplicate", { fg = p.muted, bg = p.bg1 })
+hi("BufferLineDuplicateSelected", { fg = p.comment, bg = p.bg0 })
+hi("BufferLineNumbers", { fg = p.comment, bg = p.bg1 })
+hi("BufferLineNumbersSelected", { fg = p.blue, bg = p.bg0 })
+hi("BufferLineOffsetSeparator", { fg = p.border, bg = p.bg1 })
+hi("BufferLineTab", { link = "BufferLineBackground" })
+hi("BufferLineTabSelected", { link = "BufferLineBufferSelected" })
+hi("BufferLineTabSeparator", { link = "BufferLineSeparator" })
+hi("BufferLinePick", { fg = p.red, bold = true })
+hi("BufferLinePickSelected", { fg = p.red, bg = p.bg0, bold = true })
+
+-- nvim-tree
+hi("NvimTreeNormal", { fg = p.fg_dim, bg = p.bg1 })
+hi("NvimTreeNormalNC", { fg = p.fg_dim, bg = p.bg1 })
+hi("NvimTreeWinSeparator", { fg = p.border, bg = p.bg1 })
+hi("NvimTreeEndOfBuffer", { fg = p.bg1 })
+hi("NvimTreeRootFolder", { fg = p.fg_bright, bold = true })
+hi("NvimTreeFolderIcon", { fg = p.blue })
+hi("NvimTreeFolderName", { fg = p.fg_dim })
+hi("NvimTreeOpenedFolderName", { fg = p.blue })
+hi("NvimTreeEmptyFolderName", { fg = p.muted })
+hi("NvimTreeOpenedFile", { fg = p.fg_bright })
+hi("NvimTreeSpecialFile", { fg = p.yellow, underline = true })
+hi("NvimTreeSymlink", { fg = p.aqua })
+hi("NvimTreeExecFile", { fg = p.green, bold = true })
+hi("NvimTreeImageFile", { fg = p.purple })
+hi("NvimTreeIndentMarker", { fg = p.bg4 })
+hi("NvimTreeCursorLine", { bg = p.bg2 })
+hi("NvimTreeCursorLineNr", { bg = p.bg2 })
+hi("NvimTreeGitDirty", { fg = p.yellow })
+hi("NvimTreeGitStaged", { fg = p.green })
+hi("NvimTreeGitMerge", { fg = p.purple })
+hi("NvimTreeGitRenamed", { fg = p.blue })
+hi("NvimTreeGitNew", { fg = p.green })
+hi("NvimTreeGitDeleted", { fg = p.red })
+hi("NvimTreeWindowPicker", { fg = p.bg0, bg = p.blue, bold = true })
+hi("NvimTreeFileIcon", { fg = p.comment })
+hi("NvimTreeBookmark", { fg = p.yellow })
+
+-- telescope
+hi("TelescopeNormal", { fg = p.fg, bg = p.bg1 })
+hi("TelescopeBorder", { fg = p.border, bg = p.bg1 })
+hi("TelescopeTitle", { fg = p.bg0, bg = p.blue, bold = true })
+hi("TelescopePromptNormal", { fg = p.fg, bg = p.bg2 })
+hi("TelescopePromptBorder", { fg = p.bg2, bg = p.bg2 })
+hi("TelescopePromptTitle", { fg = p.bg0, bg = p.green, bold = true })
+hi("TelescopePromptPrefix", { fg = p.green })
+hi("TelescopeResultsNormal", { fg = p.fg, bg = p.bg1 })
+hi("TelescopeResultsBorder", { fg = p.border, bg = p.bg1 })
+hi("TelescopeResultsTitle", { fg = p.border, bg = p.bg1 })
+hi("TelescopePreviewNormal", { fg = p.fg, bg = p.bg0 })
+hi("TelescopePreviewBorder", { fg = p.border, bg = p.bg0 })
+hi("TelescopePreviewTitle", { fg = p.bg0, bg = p.purple, bold = true })
+hi("TelescopeSelection", { fg = p.fg_bright, bg = p.bg3, bold = true })
+hi("TelescopeSelectionCaret", { fg = p.blue, bg = p.bg3 })
+hi("TelescopeMultiSelection", { fg = p.yellow, bg = p.bg3 })
+hi("TelescopeMatching", { fg = p.blue, bold = true })
+hi("TelescopeResultsComment", { fg = p.comment })
+hi("TelescopeResultsNumber", { fg = p.orange })
+hi("TelescopeResultsIdentifier", { fg = p.red })
+hi("TelescopeResultsLineNr", { fg = p.comment })
+hi("TelescopeResultsSpecialComment", { fg = p.comment })
+
+-- which-key
+hi("WhichKey", { fg = p.blue, bold = true })
+hi("WhichKeyGroup", { fg = p.purple })
+hi("WhichKeyDesc", { fg = p.fg })
+hi("WhichKeySeparator", { fg = p.comment })
+hi("WhichKeyFloat", { bg = p.bg1 })
+hi("WhichKeyBorder", { fg = p.border, bg = p.bg1 })
+hi("WhichKeyValue", { fg = p.comment })
+hi("WhichKeyIcon", { fg = p.blue })
+hi("WhichKeyIconAzure", { fg = p.blue })
+hi("WhichKeyIconBlue", { fg = p.blue })
+hi("WhichKeyIconCyan", { fg = p.aqua })
+hi("WhichKeyIconGreen", { fg = p.green })
+hi("WhichKeyIconGrey", { fg = p.comment })
+hi("WhichKeyIconOrange", { fg = p.orange })
+hi("WhichKeyIconPurple", { fg = p.purple })
+hi("WhichKeyIconRed", { fg = p.red })
+hi("WhichKeyIconYellow", { fg = p.yellow })
+hi("WhichKeyTitle", { fg = p.bg0, bg = p.blue, bold = true })
+
+-- indent-blankline
+hi("IblIndent", { fg = p.bg4 })
+hi("IblScope", { fg = blend(p.blue, p.bg0, 0.40) })
+hi("IblWhitespace", { fg = p.bg4 })
+
+-- rainbow-delimiters
+hi("RainbowDelimiterRed", { fg = p.red })
+hi("RainbowDelimiterYellow", { fg = p.yellow })
+hi("RainbowDelimiterBlue", { fg = p.blue })
+hi("RainbowDelimiterOrange", { fg = p.orange })
+hi("RainbowDelimiterGreen", { fg = p.green })
+hi("RainbowDelimiterViolet", { fg = p.purple })
+hi("RainbowDelimiterCyan", { fg = p.aqua })
+
+-- gitsigns
+hi("GitSignsAdd", { fg = p.green })
+hi("GitSignsChange", { fg = p.yellow })
+hi("GitSignsDelete", { fg = p.red })
+hi("GitSignsTopdelete", { fg = p.red })
+hi("GitSignsChangedelete", { fg = p.orange })
+hi("GitSignsUntracked", { fg = p.comment })
+hi("GitSignsAddNr", { fg = p.green })
+hi("GitSignsChangeNr", { fg = p.yellow })
+hi("GitSignsDeleteNr", { fg = p.red })
+hi("GitSignsAddLn", { bg = blend(p.green, p.bg0, 0.08) })
+hi("GitSignsChangeLn", { bg = blend(p.yellow, p.bg0, 0.08) })
+hi("GitSignsDeleteLn", { bg = blend(p.red, p.bg0, 0.08) })
+hi("GitSignsCurrentLineBlame", { fg = p.comment, italic = true })
+hi("GitSignsAddInline", { bg = blend(p.green, p.bg0, 0.20) })
+hi("GitSignsChangeInline", { bg = blend(p.yellow, p.bg0, 0.20) })
+hi("GitSignsDeleteInline", { bg = blend(p.red, p.bg0, 0.20) })
+
+-- beacon
+hi("Beacon", { bg = blend(p.blue, p.bg0, 0.35) })
+
+-- toggleterm
+hi("ToggleTermNormal", { link = "NormalFloat" })
+hi("ToggleTermBorder", { link = "FloatBorder" })
+hi("ToggleTerm1Normal", { link = "NormalFloat" })
+hi("ToggleTerm1Border", { link = "FloatBorder" })
+hi("ToggleTerm2Normal", { link = "NormalFloat" })
+hi("ToggleTerm2Border", { link = "FloatBorder" })
+
+-- 其他杂项
+hi("MasonNormal", { link = "NormalFloat" })
+hi("MasonHeader", { fg = p.bg0, bg = p.blue, bold = true })
+hi("MasonHeaderSecondary", { fg = p.bg0, bg = p.purple, bold = true })
+hi("MasonHighlight", { fg = p.blue })
+hi("MasonHighlightBlock", { fg = p.bg0, bg = p.blue })
+hi("MasonHighlightBlockBold", { fg = p.bg0, bg = p.green, bold = true })
+hi("MasonMuted", { fg = p.comment })
+hi("MasonMutedBlock", { fg = p.fg_dim, bg = p.bg2 })
+hi("MasonError", { fg = p.red })
+hi("MasonLink", { fg = p.blue, underline = true })
+hi("LazyNormal", { link = "NormalFloat" })
+hi("LazyButton", { fg = p.fg_dim, bg = p.bg2 })
+hi("LazyButtonActive", { fg = p.bg0, bg = p.blue, bold = true })
+hi("LazySpecial", { fg = p.blue })
+hi("LazyH1", { fg = p.bg0, bg = p.blue, bold = true })
+hi("LazyH2", { fg = p.blue, bold = true })
+hi("LazyProgressDone", { fg = p.blue, bold = true })
+hi("LazyProgressTodo", { fg = p.bg4 })
+hi("LazyCommit", { fg = p.purple })
+hi("LazyCommitIssue", { fg = p.orange })
+hi("LazyReasonPlugin", { fg = p.blue })
+hi("LazyReasonEvent", { fg = p.yellow })
+hi("LazyReasonCmd", { fg = p.orange })
+hi("LazyReasonKeys", { fg = p.purple })
+hi("LazyReasonSource", { fg = p.green })
+hi("LazyReasonStart", { fg = p.aqua })
+hi("LazyValue", { fg = p.comment })
+hi("LazyDir", { fg = p.blue })
+hi("LazyUrl", { fg = p.purple })
+
+-- 补全浮窗
+hi("CmpGhostText", { fg = p.comment, italic = true })
+hi("CmpBorder", { fg = p.border })
+hi("CmpDocBorder", { fg = p.border })

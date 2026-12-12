@@ -1,0 +1,17 @@
+// 加到 ~/.config/niri/rules.kdl 末尾即可：
+// 无边框 + 背景模糊 + 圆角，配合 nvim 侧的 neovide_opacity 做毛玻璃
+window-rule {
+    match app-id=r#"^(neovide|Neovide)$"#
+
+    draw-border-with-background false
+    geometry-corner-radius 12
+
+    focus-ring {
+        on
+        width 2
+    }
+
+    background-effect {
+        blur true
+    }
+}
