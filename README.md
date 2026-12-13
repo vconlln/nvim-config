@@ -522,9 +522,25 @@ sudo apt install fd-find ripgrep
 brew install fd ripgrep
 ```
 
-另外：在**家目录**里搜索永远比在项目里慢（文件多几个数量级），配置已经排除了
-`.git` / `.local` / `.cache` / `node_modules` / `AppData` 等大户；正常在项目里搜是
-十几毫秒。
+另外两件事：
+
+- **搜索范围自动锁到「项目根」**：打开的文件在 git 仓库里就搜仓库根（认 `.git`、
+  `package.json`、`go.mod`、`pyproject.toml`、`Cargo.toml`、`Makefile`、`CMakeLists.txt`），
+  否则用当前目录。`<C-p>` / `空格 f f` / `空格 f a` 都走这个范围。
+- **排除了大户**：`.git`、`.local`、`.cache`、`node_modules`、`dist`、`build`、`target`、
+  `__pycache__`、`.venv`、`AppData`、`.cargo`、`.rustup`、`.npm`、`.gradle`、`.m2`，
+  以及 Windows 的 `Windows`、`Program Files`、`Program Files (x86)`、`ProgramData`、
+  `$RECYCLE.BIN`、`System Volume Information`、`OneDrive`、`anaconda3`、`.android` 等。
+
+**大容量盘（几 TB）的实战建议**：
+
+1. 用 `neovide D:\code\项目` 这样**按项目启动**，别在盘根或家目录开；
+2. `:DankSearch` 会显示「搜索范围 / 后端 / 文件数 / 耗时」，范围不对就先 `空格 f d` 跳目录；
+3. 给项目目录加 Windows Defender 排除项（实时扫描对大目录影响很大）；
+4. 想全盘毫秒级搜索可以装 [Everything](https://www.voidtools.com/) + 它的 `es.exe`，
+   但那会绕过项目范围，本项目默认不启用。
+
+实测（含排除、锁项目根）：项目内 13–15 ms；家目录 36 万文件约 360 ms。
 
 **Q：Windows 上字体/边框不对？**
 `CaskaydiaCove Nerd Font` 必须装（它提供方框/方块字形），并且顺序要在字体栈

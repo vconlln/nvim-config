@@ -31,6 +31,20 @@ local EXCLUDES = {
   ".gradle",
   ".m2",
   ".vscode",
+  -- Windows / 大容量盘常见的大户
+  "Windows",
+  "Program Files",
+  "Program Files (x86)",
+  "ProgramData",
+  "$RECYCLE.BIN",
+  "System Volume Information",
+  "OneDrive",
+  "anaconda3",
+  "miniconda3",
+  ".conda",
+  ".android",
+  ".nuget",
+  "Recovery",
 }
 
 --- 当前可用的最快后端
@@ -69,6 +83,32 @@ function M.finder()
   return nil
 end
 
+--- 项目根目录：优先 git 根 / 常见工程标记，找不到就用 cwd
+--- 目的：在 3TB 的 Windows 上，搜索范围别扩散到整个磁盘或家目录
+--- @return string
+function M.root()
+  local markers = { ".git", "package.json", "Cargo.toml", "go.mod", "pyproject.toml", "Makefile", "CMakeLists.txt" }
+  local from_buf = nil
+  local bufname = vim.api.nvim_buf_get_name(0)
+  if bufname ~= "" and vim.fn.filereadable(bufname) == 1 then
+    from_buf = vim.fs.root(vim.fn.fnamemodify(bufname, ":h"), markers)
+  end
+  return from_buf or vim.fs.root(vim.fn.getcwd(), markers) or vim.fn.getcwd()
+end
+
+--- 打开 find_files，默认范围限定在项目根
+--- @param opts? table
+function M.find_files(opts)
+  local root = M.root()
+  local merged = vim.tbl_extend("force", { cwd = root }, opts or {})
+  require("telescope.builtin").find_files(merged)
+end
+
+--- 搜“全部文件”（含 ignore / 隐藏）：仍然限制在项目根内
+function M.find_all()
+  M.find_files({ no_ignore = true, hidden = true })
+end
+
 --- 跑一次文件枚举，返回文件数与耗时（毫秒），用于 :DankSearch 自检
 --- @return { backend: string, count: number, ms: number, cmd: string[]|nil }
 function M.stats()
@@ -87,23 +127,40 @@ end
 
 function M.setup_commands()
   vim.api.nvim_create_user_command("DankSearch", function()
+    local root = M.root()
+
+    -- 在项目根下跑一次枚举（跑完恢复原 cwd，别偷偷改用户目录）
+    local old_cwd = vim.fn.getcwd()
+    pcall(vim.cmd, "cd " .. vim.fn.fnameescape(root))
     local s = M.stats()
+    pcall(vim.cmd, "cd " .. vim.fn.fnameescape(old_cwd))
+
     if not s.cmd then
       vim.notify(
         "没有找到 fd 或 rg，文件搜索会退回 find（很慢）。\n"
-          .. "装一个即可：Windows `winget install sharkdp.fd` / `winget install BurntSushi.ripgrep.MSVC`，"
-          .. "Linux `pacman -S fd ripgrep`，macOS `brew install fd ripgrep`",
+          .. "装一个即可：\n"
+          .. "  Windows: winget install sharkdp.fd && winget install BurntSushi.ripgrep.MSVC\n"
+          .. "  Arch:    sudo pacman -S fd ripgrep\n"
+          .. "  macOS:   brew install fd ripgrep",
         vim.log.levels.WARN,
         { title = "搜索" }
       )
       return
     end
+
     vim.notify(
-      string.format("后端: %s\n文件数: %d\n耗时: %.1f ms\n命令: %s", s.backend, s.count, s.ms, table.concat(s.cmd, " ")),
+      string.format(
+        "搜索范围（项目根）: %s\n后端: %s\n文件数: %d\n耗时: %.1f ms\n\n命令:\n%s",
+        root,
+        s.backend,
+        s.count,
+        s.ms,
+        table.concat(s.cmd, " ")
+      ),
       vim.log.levels.INFO,
       { title = "搜索" }
     )
-  end, { desc = "检查文件搜索后端与耗时" })
+  end, { desc = "检查文件搜索后端、范围与耗时" })
 end
 
 return M

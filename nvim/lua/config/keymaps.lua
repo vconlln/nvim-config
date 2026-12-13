@@ -94,8 +94,12 @@ for _, k in ipairs({ "h", "j", "k", "l" }) do
 end
 
 -- ── 查找（Telescope） ──────────────────────────────────────────────────
-map("n", "<C-p>", "<cmd>Telescope find_files<cr>", { silent = true, desc = "查找文件" })
-cmd("<leader>ff", "<cmd>Telescope find_files<cr>", "查找文件")
+map("n", "<C-p>", function()
+  require("dank.search").find_files()
+end, { silent = true, desc = "查找文件（锁定项目根）" })
+cmd("<leader>ff", function()
+  require("dank.search").find_files()
+end, "查找文件（锁定项目根）")
 cmd("<leader>fg", "<cmd>Telescope live_grep<cr>", "全文搜索")
 cmd("<leader>fr", "<cmd>Telescope oldfiles<cr>", "最近打开")
 cmd("<leader>fb", "<cmd>Telescope buffers<cr>", "缓冲区列表")
@@ -106,7 +110,9 @@ cmd("<leader>fs", "<cmd>Telescope lsp_document_symbols<cr>", "文档符号")
 cmd("<leader>fS", "<cmd>Telescope lsp_dynamic_workspace_symbols<cr>", "全局符号")
 cmd("<leader>ft", "<cmd>Telescope colorscheme<cr>", "切换配色")
 cmd("<leader>fz", "<cmd>Telescope current_buffer_fuzzy_find<cr>", "在当前文件内搜索")
-cmd("<leader>fa", "<cmd>Telescope find_files follow=true no_ignore=true hidden=true<cr>", "搜索全部文件")
+cmd("<leader>fa", function()
+  require("dank.search").find_all()
+end, "搜索全部文件（仍限项目根）")
 cmd("<leader>gc", "<cmd>Telescope git_commits<cr>", "Git 提交记录")
 cmd("<leader>gT", "<cmd>Telescope git_status<cr>", "Git 状态")
 

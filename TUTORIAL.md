@@ -400,12 +400,28 @@ winget install sharkdp.fd; winget install BurntSushi.ripgrep.MSVC
 `__pycache__`、`.venv`、`AppData`、`.cargo`、`.rustup`、`.npm`、`.gradle`、`.m2`…（在
 `dank/search.lua` 的 `EXCLUDES` 里加就行）。
 
+**搜索范围现在自动锁到项目根**（认 `.git` / `package.json` / `go.mod` / `pyproject.toml` /
+`Cargo.toml` / `Makefile` / `CMakeLists.txt`）：在 `proj/packages/foo` 里按 `<C-p>`，实际搜的是
+`proj` 整个仓库，而不是你碰巧所在的子目录，更不是家目录。
+
+已经排除的大户（在 `dank/search.lua` 的 `EXCLUDES` 里追加即可）：
+
+```text
+.git  .local  .cache  node_modules  dist  build  target  __pycache__
+.venv  venv  AppData  .cargo  .rustup  .npm  .pnpm-store  .gradle  .m2  .vscode
+Windows  Program Files  Program Files (x86)  ProgramData  $RECYCLE.BIN
+System Volume Information  OneDrive  anaconda3  miniconda3  .conda  .android  .nuget
+```
+
 其它会让搜索变慢的因素：
 
 1. **cwd 在家目录**：家目录几十万文件，正常项目只有几千；先在项目根目录再搜。
 2. **Windows Defender**：对 `%USERPROFILE%` 做实时扫描会拖慢所有文件枚举，
    可以给项目目录加排除项。
 3. **网络盘 / WSL 跨盘访问**：`\wsl$` 或映射盘上的文件遍历会非常慢，配置放本地。
+4. **几 TB 的磁盘**：别在盘根/家目录开 neovide，用 `neovide D:\code\项目` 按项目启动；
+   给项目目录加 Defender 排除项；需要全盘搜索时用 [Everything](https://www.voidtools.com/)
+   （它的索引是 NTFS 层级的，毫秒级），本配置默认不接它，避免绕过项目范围。
 
 ## 9. 代码智能
 
