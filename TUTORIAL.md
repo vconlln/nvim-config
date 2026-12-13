@@ -275,6 +275,7 @@ loclist 用 `:lopen`）；`空格 f z` 只在当前 buffer 模糊搜。
 | `空格 f t` / `空格 f z` | 切换配色（带预览）/ 当前文件内模糊搜索 |
 | `空格 f d` / `空格 f D` | 跳目录：模糊选 / 输入路径 |
 | `空格 f G` | 全盘找文件（Windows + Everything，毫秒级） |
+| `空格 f i` | 全盘找文件（读本地索引缓存） |
 
 ### 7.2 窗口
 
@@ -417,6 +418,20 @@ winget install sharkdp.fd; winget install BurntSushi.ripgrep.MSVC
 | --- | --- | --- |
 | 项目内 | `rg --files` | 尊重 `.gitignore`，约 15 ms，结果干净 |
 | 全盘 | `es.exe` | 毫秒级，但不认 gitignore，靠内置过滤挡 node_modules/AppData |
+
+**本地索引（不装 Everything 也能全盘毫秒级）**
+
+```vim
+:DankIndexBuild D:/code    " 扫一次，把文件清单写进 stdpath("cache")/dank-index.txt
+:DankIndexInfo             " 缓存条数 / 大小 / 生成时间
+空格 f i 或 :DankIndex     " 从缓存里模糊搜
+:DankIndexClear            " 清缓存
+```
+
+为什么不能像 Everything 那样「读索引」：读 NTFS 的 MFT 需要管理员权限打开卷设备
+（`\\.\C:`）并解析 NTFS 的二进制结构（fixup、属性、runlist……），Everything 为此装了一个
+SYSTEM 常驻服务；Neovim 插件做不到这件事，只能「扫一次 + 查缓存」。实测 11k 条读入 5.6 ms，
+11 万条大约几十毫秒。缺点是不会自动跟随文件变化，新增文件后重跑 `:DankIndexBuild`。
 
 **搜索范围现在自动锁到项目根**（认 `.git` / `package.json` / `go.mod` / `pyproject.toml` /
 `Cargo.toml` / `Makefile` / `CMakeLists.txt`）：在 `proj/packages/foo` 里按 `<C-p>`，实际搜的是

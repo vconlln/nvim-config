@@ -329,6 +329,7 @@ end
 | `<leader>fd` | **跳到指定目录**（模糊匹配项目内任意子目录） |
 | `<leader>fD` | 输入绝对路径跳目录 |
 | `<leader>fG` | **全盘找文件**（Windows + Everything，毫秒级） |
+| `<leader>fi` | 全盘找文件（读本地索引缓存，不依赖 Everything） |
 | `<leader>gc` / `<leader>gT` | Git 提交记录 / Git 状态 |
 
 Telescope 里：`<C-j>`/`<C-k>` 上下移动、`<C-q>` 送入 quickfix、`<Esc>` 关闭、
@@ -559,6 +560,21 @@ vim.g.dank_es_root = "D:/code"                             -- 只在某个根下
 ```
 
 `:DankSearch` 会显示 Everything 是否可用。
+
+**本地索引：不装 Everything 也能全盘毫秒级**
+
+```vim
+:DankIndexBuild D:/code    " 扫一次落盘（有 es.exe 走 Everything，否则用 fd/rg 遍历）
+:DankIndexInfo             " 看缓存条数 / 大小 / 生成时间
+:DankIndex        " 或 <leader>fi —— 从缓存里模糊搜，毫秒级
+:DankIndexClear            " 清掉缓存
+```
+
+**为什么没有「直接读 MFT」的插件**：读 NTFS 的 MFT 需要以管理员权限打开卷设备
+（`\\.\C:`）再解析 NTFS 二进制结构，Everything 正是把这件事做成了一个以 SYSTEM 运行的
+常驻服务；Neovim 插件生态里没有也不现实做这个（LuaJIT FFI 理论可行，等于重写一遍
+Everything 还要提权）。所以这里的做法是：**扫一次落盘，之后查缓存**——11k 条读入 5.6 ms。
+索引不会自动跟随文件变化，新增文件后重跑 `:DankIndexBuild` 即可。
 
 **大容量盘（几 TB）的实战建议**：
 

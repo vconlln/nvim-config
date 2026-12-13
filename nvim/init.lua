@@ -22,8 +22,9 @@ require("config.keymaps")
 -- 记住上次目录 / 目录参数进 IDE 布局 / 启动屏
 require("dank.startup").setup()
 
--- 文件搜索后端自检（:DankSearch）
+-- 文件搜索后端自检（:DankSearch）与全盘索引（:DankIndexBuild / :DankIndex）
 require("dank.search").setup_commands()
+require("dank.index").setup_commands()
 
 require("config.lazy")
 
