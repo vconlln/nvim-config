@@ -23,8 +23,24 @@ require("config.keymaps")
 require("dank.startup").setup()
 
 -- 文件搜索后端自检（:DankSearch）与全盘索引（:DankIndexBuild / :DankIndex）
-require("dank.search").setup_commands()
-require("dank.index").setup_commands()
+-- 用 pcall 包一层：只拷贝了部分文件时，缺一个模块不至于让后面的命令全都没有
+for _, mod in ipairs({ "dank.search", "dank.index" }) do
+  local ok, m = pcall(require, mod)
+  if ok and type(m) == "table" and m.setup_commands then
+    pcall(m.setup_commands)
+  else
+    vim.schedule(function()
+      vim.notify(
+        ("模块 %s 加载失败：%s\n（多半是配置没同步完整，重新拉取仓库或补齐 nvim/lua/dank/ 下的文件）"):format(
+          mod,
+          tostring(m)
+        ),
+        vim.log.levels.WARN,
+        { title = "配置" }
+      )
+    end)
+  end
+end
 
 require("config.lazy")
 
