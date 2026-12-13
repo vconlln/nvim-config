@@ -24,6 +24,7 @@ Neovide + Neovim 配置。配色取自 **NvChad base46 的 `onedark`**，启动�
 | 补全 | nvim-cmp + LuaSnip + lspkind |
 | 格式化 | conform.nvim（clang-format / gofmt / rustfmt，LSP 兜底） |
 | 启动耗时 | 约 22–25 ms（headless 实测） |
+| 解析器 | 按需安装（打开文件时才装对应的那一个），不在启动时批量拉 25 个 |
 
 ## 依赖
 
@@ -446,6 +447,30 @@ nvim-config/
 mason 装的服务器在 `~/.local/share/nvim/mason/bin`，配置已在启动时把它加进
 PATH（Windows 用 `;` 分隔）。确认 `:Mason` 里 pyright 是 installed，再
 `:LspInfo` / `:checkhealth lsp` 看状态。
+
+**Q：Windows 上启动就报 `EPERM: operation not permitted`（nvim-treesitter 装解析器）？**
+
+这是 nvim-treesitter 在 Windows 上的已知问题：它最后一步是
+`uv.fs_rename(解压目录 → site/tree-sitter-<lang>)`，而 **Windows 的 rename 不能覆盖已存在的目录**。
+前一次失败留下的残骸会让它每次都失败。处理：
+
+```powershell
+# 1) 清掉残留（临时解压目录 + 半成品）
+Remove-Item "$env:LOCALAPPDATA\Temp\nvim\tree-sitter-*" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "$env:LOCALAPPDATA\nvim-data\site\tree-sitter-*" -Recurse -Force -ErrorAction SilentlyContinue
+```
+
+```text
+# 2) 杀毒软件排除（Defender 会占用刚写完的文件句柄）
+#    设置 → 隐私和安全性 → Windows 安全中心 → 病毒和威胁防护 → 排除项
+#    加入：%LOCALAPPDATA%\nvim-data   和   %LOCALAPPDATA%\Temp\nvim
+```
+
+然后重开 nvim。本配置已经**不在启动时批量装解析器**：只有你打开某种文件、且缺对应解析器时，
+才装那一个（`lua/plugins/treesitter.lua`）。一次装全：`:DankParsers`。
+彻底关掉自动安装：在 `init.lua` 里加 `vim.g.dank_parsers_autoinstall = false`。
+
+顺带：Neovim 自带 c / lua / vim / markdown / query 的解析器，这些不装也能高亮。
 
 **Q：Windows 上字体/边框不对？**
 `CaskaydiaCove Nerd Font` 必须装（它提供方框/方块字形），并且顺序要在字体栈

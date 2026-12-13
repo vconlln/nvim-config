@@ -141,7 +141,11 @@ lualine 主题、插件高亮、终端 ANSI 色、启动屏渐变都会跟着变
 5. **布局里 nvim-tree 用延迟回调打开**：它的建窗是异步的，同步调用会被吞掉。
 6. **放大字模不能用字符复制**：ANSI Shadow 的角（╗╔╝╚）复制两遍会叠成双影，
    要放大只能换字体或整体缩放。
-7. **guicursor 的闪烁参数必须用 `-`**：写成 `a:blinkwait600:...` 会被当成
+7. **treesitter 解析器按需安装**：启动时不批量装（Windows 上批量装很容易在
+   `uv.fs_rename` 这步撞 EPERM，因为 Windows 的 rename 不能覆盖已存在的目录）。
+   打开文件时才装对应的那一个；`:DankParsers` 一次装全；
+   `vim.g.dank_parsers_autoinstall = false` 关闭自动安装。
+8. **guicursor 的闪烁参数必须用 `-`**：写成 `a:blinkwait600:...` 会被当成
    高亮组名，启动时刷 36 条 E5248 并卡在「按 ENTER 继续」。
 
 ## 跨平台

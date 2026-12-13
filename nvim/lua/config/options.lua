@@ -147,7 +147,7 @@ opt.updatetime = 200
 opt.ttimeoutlen = 10
 opt.completeopt = { "menuone", "noselect", "popup" }
 opt.complete = ".,w,b,kspell"
-opt.shortmess:append("cCISWsI") -- sI: 不显示 Neovim 启动介绍
+opt.shortmess:append("cCISWsIt") -- sI: 不显示启动介绍；t: 长消息截断，不弹 hit-enter
 opt.whichwrap:append("<>[]hl") -- h/l 到行首行尾自动换行
 opt.formatoptions:remove("o")   -- 插入模式回车不要自动续注释
 opt.virtualedit = "block"
