@@ -24,6 +24,7 @@ Neovide + Neovim 配置。配色取自 **NvChad base46 的 `onedark`**，启动�
 | 补全 | nvim-cmp + LuaSnip + lspkind |
 | 格式化 | conform.nvim（clang-format / gofmt / rustfmt，LSP 兜底） |
 | 启动耗时 | 约 22–25 ms（headless 实测） |
+| 文件搜索 | 自动选 `fd` / `rg --files` 后端，项目内约 15 ms；`:DankSearch` 可自检 |
 | 解析器 | 按需安装（打开文件时才装对应的那一个），不在启动时批量拉 25 个 |
 
 ## 依赖
@@ -489,6 +490,41 @@ Remove-Item "$env:LOCALAPPDATA\nvim-data\site\tree-sitter-*" -Recurse -Force -Er
 彻底关掉自动安装：在 `init.lua` 里加 `vim.g.dank_parsers_autoinstall = false`。
 
 顺带：Neovim 自带 c / lua / vim / markdown / query 的解析器，这些不装也能高亮。
+
+**Q：文件查找（`<C-p>` / `空格 f f`）很慢？**
+
+慢的根因一般是**没有 `fd` 或 `rg`，退回了 `find`**。实测同一台机器（家目录）：
+
+| 方式 | 文件数 | 耗时 |
+| --- | --- | --- |
+| `find . -type f` | 171 万 | **11.7 s** |
+| `rg --files` | 10 万 | **0.05 s** |
+
+本配置现在会自动选后端：`fd` → `rg --files` → 兜底。想确认自己用的是哪个、有多快：
+
+```vim
+:DankSearch
+```
+
+会弹出「后端 / 文件数 / 耗时 / 完整命令」。如果提示没有 fd/rg，装一个即可：
+
+```powershell
+# Windows
+winget install sharkdp.fd
+winget install BurntSushi.ripgrep.MSVC
+```
+
+```bash
+# Linux
+sudo pacman -S fd ripgrep     # Arch
+sudo apt install fd-find ripgrep
+# macOS
+brew install fd ripgrep
+```
+
+另外：在**家目录**里搜索永远比在项目里慢（文件多几个数量级），配置已经排除了
+`.git` / `.local` / `.cache` / `node_modules` / `AppData` 等大户；正常在项目里搜是
+十几毫秒。
 
 **Q：Windows 上字体/边框不对？**
 `CaskaydiaCove Nerd Font` 必须装（它提供方框/方块字形），并且顺序要在字体栈

@@ -72,7 +72,11 @@ return {
           },
         },
         pickers = {
-          find_files = { hidden = true },
+          find_files = {
+            -- fd / rg --files：比 find 快两个数量级，并排除 node_modules、AppData 等
+            find_command = require("dank.search").finder(),
+            hidden = true,
+          },
           oldfiles = { include_current_session = true },
           buffers = {
             sort_lastused = true,
@@ -80,7 +84,15 @@ return {
             mappings = { i = { ["<C-d>"] = actions.delete_buffer } },
           },
           colorscheme = { enable_preview = true },
-          live_grep = { additional_args = { "--hidden", "--smart-case" } },
+          live_grep = {
+            additional_args = {
+              "--hidden",
+              "--smart-case",
+              "-g", "!.git/",
+              "-g", "!node_modules/",
+              "-g", "!AppData/",
+            },
+          },
           help_tags = { theme = "dropdown" },
           keymaps = { theme = "dropdown" },
         },

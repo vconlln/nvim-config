@@ -368,6 +368,45 @@ oil 是另一种玩法：`-` 或 `空格 o` 打开，把目录渲染成 buffer�
 批量重命名比树里快。里面 `<CR>` 进目录、`-` 上一级、`_` 当前目录、`g.` 显隐藏、`g?` 帮助。
 注意 `-` 的两副身份：树窗口里是"上一级"，代码窗口里是打开 oil。
 
+### 8.5 搜索太慢怎么办
+
+`<C-p>` / `空格 f f` 走的是 telescope 的 `find_files`，底层命令由
+`lua/dank/search.lua` 选：**fd → rg --files → 兜底**。
+
+同一台机器实测（家目录，171 万文件）：
+
+| 命令 | 耗时 | 说明 |
+| --- | --- | --- |
+| `find . -type f` | 11.7 s | 最慢，没有 fd/rg 时的兜底 |
+| `rg --files` | 0.05 s | 走 .gitignore，只 10 万文件 |
+
+自检：
+
+```vim
+:DankSearch
+```
+
+会显示后端、文件数、耗时和实际执行的命令。没有 fd/rg 就装：
+
+```bash
+# Arch / Debian / macOS / Windows
+sudo pacman -S fd ripgrep
+sudo apt install fd-find ripgrep
+brew install fd ripgrep
+winget install sharkdp.fd; winget install BurntSushi.ripgrep.MSVC
+```
+
+已经内置排除：`.git`、`.local`、`.cache`、`node_modules`、`dist`、`build`、`target`、
+`__pycache__`、`.venv`、`AppData`、`.cargo`、`.rustup`、`.npm`、`.gradle`、`.m2`…（在
+`dank/search.lua` 的 `EXCLUDES` 里加就行）。
+
+其它会让搜索变慢的因素：
+
+1. **cwd 在家目录**：家目录几十万文件，正常项目只有几千；先在项目根目录再搜。
+2. **Windows Defender**：对 `%USERPROFILE%` 做实时扫描会拖慢所有文件枚举，
+   可以给项目目录加排除项。
+3. **网络盘 / WSL 跨盘访问**：`\wsl$` 或映射盘上的文件遍历会非常慢，配置放本地。
+
 ## 9. 代码智能
 
 **LSP** 是编辑器和独立语言服务器进程之间的协议：服务器读项目，提供定义跳转、引用、补全、
