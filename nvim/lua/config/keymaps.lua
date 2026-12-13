@@ -64,6 +64,9 @@ cmd("<leader>w=", "<C-w>=", "均分窗口")
 
 -- ── 文件树 / 布局 / 终端 ────────────────────────────────────────────────
 cmd("<leader>e", "<cmd>NvimTreeToggle<cr>", "文件树")
+cmd("<leader>fG", function()
+  require("dank.search").global_files()
+end, "全盘找文件（Everything）")
 cmd("<leader>fd", function()
   require("dank.picker").dirs()
 end, "跳到指定目录（模糊选）")

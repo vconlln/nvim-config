@@ -328,6 +328,7 @@ end
 | `<leader>ft` | 切换配色 |
 | `<leader>fd` | **跳到指定目录**（模糊匹配项目内任意子目录） |
 | `<leader>fD` | 输入绝对路径跳目录 |
+| `<leader>fG` | **全盘找文件**（Windows + Everything，毫秒级） |
 | `<leader>gc` / `<leader>gT` | Git 提交记录 / Git 状态 |
 
 Telescope 里：`<C-j>`/`<C-k>` 上下移动、`<C-q>` 送入 quickfix、`<Esc>` 关闭、
@@ -531,6 +532,33 @@ brew install fd ripgrep
   `__pycache__`、`.venv`、`AppData`、`.cargo`、`.rustup`、`.npm`、`.gradle`、`.m2`，
   以及 Windows 的 `Windows`、`Program Files`、`Program Files (x86)`、`ProgramData`、
   `$RECYCLE.BIN`、`System Volume Information`、`OneDrive`、`anaconda3`、`.android` 等。
+
+**Windows 全盘搜索（Everything）**
+
+Neovim / Neovide **没有文件索引**——Everything 快是因为它直接读 NTFS 的 MFT/USN 索引，
+这是操作系统层面的东西，编辑器不可能自带。想在 nvim 里获得同等速度，就接它的命令行
+`es.exe`（Everything 安装包里自带）：
+
+1. 装 [Everything](https://www.voidtools.com/)（`winget install voidtools.Everything`）；
+2. 把安装目录里的 `es.exe` 加进 PATH，或者用
+   `let g:dank_es_exe = "C:/Program Files/Everything/es.exe"` 指定；
+3. 在 nvim 里用 `<leader>fG`（或 `:DankFindGlobal`）→ 全盘毫秒级找文件。
+
+分工是刻意的：
+
+| 场景 | 用什么 | 特点 |
+| --- | --- | --- |
+| 项目内找文件 `<C-p>` | `rg --files` | 尊重 `.gitignore`，干净、~15 ms |
+| 全盘找文件 `<leader>fG` | Everything `es.exe` | 毫秒级，但不管 gitignore，靠内置过滤挡掉 node_modules/AppData 等 |
+
+可选配置：
+
+```lua
+vim.g.dank_es_exe = "C:/Program Files/Everything/es.exe"  -- es.exe 不在 PATH 时
+vim.g.dank_es_root = "D:/code"                             -- 只在某个根下搜
+```
+
+`:DankSearch` 会显示 Everything 是否可用。
 
 **大容量盘（几 TB）的实战建议**：
 

@@ -274,6 +274,7 @@ loclist 用 `:lopen`）；`空格 f z` 只在当前 buffer 模糊搜。
 | `空格 f s` / `空格 f S` | 文档符号 / 全工程符号 |
 | `空格 f t` / `空格 f z` | 切换配色（带预览）/ 当前文件内模糊搜索 |
 | `空格 f d` / `空格 f D` | 跳目录：模糊选 / 输入路径 |
+| `空格 f G` | 全盘找文件（Windows + Everything，毫秒级） |
 
 ### 7.2 窗口
 
@@ -399,6 +400,23 @@ winget install sharkdp.fd; winget install BurntSushi.ripgrep.MSVC
 已经内置排除：`.git`、`.local`、`.cache`、`node_modules`、`dist`、`build`、`target`、
 `__pycache__`、`.venv`、`AppData`、`.cargo`、`.rustup`、`.npm`、`.gradle`、`.m2`…（在
 `dank/search.lua` 的 `EXCLUDES` 里加就行）。
+
+**全盘搜索（Windows + Everything）**
+
+编辑器和 Neovide 都**没有文件索引**；Everything 的速度来自 NTFS 的 MFT/USN 索引，属于
+操作系统能力。在 nvim 里想有同样体验，就接它的命令行 `es.exe`：
+
+1. 装 Everything：`winget install voidtools.Everything`
+2. `es.exe` 在安装目录里（默认 `C:\Program Files\Everything\es.exe`），加进 PATH，
+   或者配置 `vim.g.dank_es_exe = "完整路径"`
+3. `空格 f G`（`:DankFindGlobal`）→ 全盘毫秒级找文件
+
+两种搜索的分工：
+
+| 场景 | 命令 | 说明 |
+| --- | --- | --- |
+| 项目内 | `rg --files` | 尊重 `.gitignore`，约 15 ms，结果干净 |
+| 全盘 | `es.exe` | 毫秒级，但不认 gitignore，靠内置过滤挡 node_modules/AppData |
 
 **搜索范围现在自动锁到项目根**（认 `.git` / `package.json` / `go.mod` / `pyproject.toml` /
 `Cargo.toml` / `Makefile` / `CMakeLists.txt`）：在 `proj/packages/foo` 里按 `<C-p>`，实际搜的是

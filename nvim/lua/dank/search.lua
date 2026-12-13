@@ -109,6 +109,76 @@ function M.find_all()
   M.find_files({ no_ignore = true, hidden = true })
 end
 
+
+-- ── Everything（Windows 全盘搜索） ─────────────────────────────────────
+-- 编辑器本身没有文件索引；Everything 快是因为它直接读 NTFS 的 MFT/USN 索引。
+-- 想在 nvim 里获得同等速度，就用它的命令行 es.exe。
+-- 分工：项目内搜索走 rg（尊重 .gitignore，干净）；
+--       全盘找文件走 es.exe（毫秒级，但会翻出 node_modules 之类，靠过滤器挡）。
+
+--- 找 es.exe：PATH 里，或 Everything 的默认安装目录
+--- @return string|nil
+function M.everything_exe()
+  local from_path = vim.fn.exepath("es")
+  if from_path ~= "" then
+    return from_path
+  end
+  if vim.fn.has("win32") == 1 then
+    local candidates = {
+      "C:/Program Files/Everything/es.exe",
+      "C:/Program Files (x86)/Everything/es.exe",
+      "C:/Program Files/Everything 1.5/es.exe",
+    }
+    for _, path in ipairs(candidates) do
+      if vim.fn.filereadable(path) == 1 then
+        return path
+      end
+    end
+  end
+  return nil
+end
+
+-- 全盘搜索时要挡掉的东西（Everything 不认 .gitignore）
+local GLOBAL_IGNORE = {
+  "node_modules",
+  "AppData",
+  "Windows/",
+  "Program Files",
+  "ProgramData",
+  "%.git/",
+  "%.cache",
+  "__pycache__",
+  "%.venv",
+  "%.o$",
+  "%.a$",
+  "target/",
+}
+
+--- 全盘找文件（Everything）
+function M.global_files()
+  local exe = M.everything_exe()
+  if not exe then
+    vim.notify(
+      "没有找到 Everything 的 es.exe。\n"
+        .. "装 Everything 后把 es.exe 放进 PATH，或用 vim.g.dank_es_exe 指定完整路径。",
+      vim.log.levels.WARN,
+      { title = "搜索" }
+    )
+    return
+  end
+
+  local cmd = { vim.g.dank_es_exe or exe, "-n", "200000" }
+  if vim.g.dank_es_root then
+    cmd = { vim.g.dank_es_exe or exe, "-path", vim.g.dank_es_root, "-n", "200000" }
+  end
+
+  require("telescope.builtin").find_files({
+    find_command = cmd,
+    file_ignore_patterns = GLOBAL_IGNORE,
+    prompt_title = "全盘文件（Everything）",
+  })
+end
+
 --- 跑一次文件枚举，返回文件数与耗时（毫秒），用于 :DankSearch 自检
 --- @return { backend: string, count: number, ms: number, cmd: string[]|nil }
 function M.stats()
@@ -148,19 +218,25 @@ function M.setup_commands()
       return
     end
 
+    local es = M.everything_exe()
     vim.notify(
       string.format(
-        "搜索范围（项目根）: %s\n后端: %s\n文件数: %d\n耗时: %.1f ms\n\n命令:\n%s",
+        "搜索范围（项目根）: %s\n后端: %s\n文件数: %d\n耗时: %.1f ms\nEverything: %s\n\n命令:\n%s",
         root,
         s.backend,
         s.count,
         s.ms,
+        es and ("可用（" .. es .. "），<leader>fG 全盘搜") or "未安装（可选，用于全盘搜索）",
         table.concat(s.cmd, " ")
       ),
       vim.log.levels.INFO,
       { title = "搜索" }
     )
   end, { desc = "检查文件搜索后端、范围与耗时" })
+
+  vim.api.nvim_create_user_command("DankFindGlobal", function()
+    M.global_files()
+  end, { desc = "全盘找文件（Everything es.exe）" })
 end
 
 return M
