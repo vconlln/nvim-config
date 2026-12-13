@@ -117,6 +117,7 @@ return {
       "hrsh7th/cmp-nvim-lsp",
       "hrsh7th/cmp-buffer",
       "hrsh7th/cmp-path",
+      "hrsh7th/cmp-cmdline",
       "L3MON4D3/LuaSnip",
       "saadparwaiz1/cmp_luasnip",
       "rafamadriz/friendly-snippets",
@@ -201,6 +202,29 @@ return {
         experimental = {
           ghost_text = { hl_group = "CmpGhostText" },
         },
+      })
+
+      -- 命令行补全：输入 : 之后自动列出可用命令，不用手打全名
+      local cmdline_map = cmp.mapping.preset.cmdline({
+        ["<Tab>"] = { c = cmp.mapping.select_next_item({ behavior = cmp.SelectBehavior.Insert }) },
+        ["<S-Tab>"] = { c = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Insert }) },
+        ["<C-n>"] = { c = cmp.mapping.select_next_item({ behavior = cmp.SelectBehavior.Insert }) },
+        ["<C-p>"] = { c = cmp.mapping.select_prev_item({ behavior = cmp.SelectBehavior.Insert }) },
+      })
+
+      cmp.setup.cmdline(":", {
+        mapping = cmdline_map,
+        sources = cmp.config.sources({
+          { name = "path" },
+        }, {
+          { name = "cmdline", keyword_length = 1 },
+        }),
+      })
+
+      -- / 和 ? 搜索时，补全当前缓冲区里的内容
+      cmp.setup.cmdline({ "/", "?" }, {
+        mapping = cmp.mapping.preset.cmdline(),
+        sources = { { name = "buffer" } },
       })
 
       pcall(function()

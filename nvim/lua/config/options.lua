@@ -19,6 +19,14 @@ vim.g.loaded_ruby_provider = 0
 -- Windows 的 PATH 分隔符是 ";"
 vim.env.PATH = vim.fn.stdpath("data") .. "/mason/bin" .. path_sep .. vim.env.PATH
 
+-- ── 命令行 / 补全 ───────────────────────────────────────────────────────
+-- 输入 : 或用 Tab 补全时，用浮出菜单显示候选（配合 cmp 的命令行补全）
+opt.wildmenu = true
+opt.wildmode = "longest:full,full"
+opt.wildoptions = "pum,fuzzy"
+opt.wildignorecase = true
+opt.pumheight = 12
+
 -- ── 外观 ────────────────────────────────────────────────────────────────
 opt.termguicolors = true
 opt.background = "dark"

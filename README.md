@@ -21,7 +21,7 @@ Neovide + Neovim 配置。配色取自 **NvChad base46 的 `onedark`**，启动�
 | 布局 | 左文件树 / 中代码 / 右终端；`空格 i d e` 随时重建 |
 | 文件树 | nvim-tree，左侧，32 列，懒加载（不占启动时间） |
 | LSP | lua_ls / pyright / clangd，mason 管理，自动补 PATH |
-| 补全 | nvim-cmp + LuaSnip + lspkind |
+| 补全 | nvim-cmp + LuaSnip + lspkind；**命令行输入 `:` 自动列命令**（cmp-cmdline） |
 | 格式化 | conform.nvim（clang-format / gofmt / rustfmt，LSP 兜底） |
 | 启动耗时 | 约 22–25 ms（headless 实测） |
 | 文件搜索 | 自动选 `fd` / `rg --files` 后端，项目内约 15 ms；`:DankSearch` 可自检 |
@@ -396,6 +396,7 @@ Telescope 里：`<C-j>`/`<C-k>` 上下移动、`<C-q>` 送入 quickfix、`<Esc>`
 | `gsa` / `gsd` / `gsr` / `gsf` / `gsh` | mini.surround | 添加 / 删除 / 替换 / 查找 / 高亮环绕 |
 | `ai` / `ii` / `an` / `in` / `al` / `il` | mini.ai | 文本对象（参数、括号、函数…） |
 | `<C-Space>` | nvim-cmp | 触发补全 |
+| `Tab` / `C-n`（命令行） | nvim-cmp | 命令、路径补全（输入 `:` 自动弹） |
 | `<Tab>` / `<S-Tab>` | nvim-cmp | 选择下一个 / 上一个候选项 |
 | `<CR>` | nvim-cmp | 确认选中项 |
 | `<C-e>` | nvim-cmp | 取消补全 |
