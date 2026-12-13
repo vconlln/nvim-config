@@ -19,7 +19,8 @@
 - [12. 启动与目录](#12-启动与目录) · 启动屏、三种启动方式、缩放
 - [13. 改配置](#13-改配置) · 目录结构、换色、加插件、改键、版本锁
 - [14. 排错](#14-排错) · checkhealth、E5248、E155、LSP 不启动
-- [15. 附录](#15-附录) · 命令速查、7 天练习计划
+- [15. 插件管理](#15-插件管理) · 安装 / 更新 / 重装 / 回滚
+- [16. 附录](#16-附录) · 命令速查、7 天练习计划
 
 ## 1. Neovim 是什么
 
@@ -556,9 +557,101 @@ head -20`（正常 25–30 ms，变慢多半是插件没懒加载）。配置改
   字体），`linespace` 保持 0；Windows 用 `Microsoft YaHei` / `Segoe UI Emoji` 兜底（见 `options.lua`）。
   顺序错了 ASCII 艺术、边框、缩进线会歪，状态栏会被挤出屏幕。
 
-## 15. 附录
+## 15. 插件管理
 
-### 15.1 命令速查
+这套配置的插件由 **lazy.nvim** 管理：清单在 `nvim/lua/plugins/*.lua`，版本锁在
+`nvim/lazy-lock.json`。日常只需要记一个命令：`:Lazy`。
+
+### 15.1 管理界面
+
+`:Lazy` 打开插件列表，界面里的键：
+
+| 键 | 作用 |
+| --- | --- |
+| `I` / `i` | 安装所有缺失的插件 / 安装光标下的那个 |
+| `U` / `u` | 更新全部 / 更新光标下的那个 |
+| `S` | **sync**：安装 + 清理 + 更新，一条龙 |
+| `C` / `c` | 检查更新（只 `git fetch`，不安装） |
+| `X` / `x` | 清理不再需要的插件 / **删除光标下的插件** |
+| `R` / `r` | 按 lock 文件还原全部 / 还原光标下的那个 |
+| `L` / `gl` | 最近更新日志 |
+| `P` | 性能分析：谁在拖慢启动 |
+| `<CR>` | 插件详情（commit、依赖、加载耗时） |
+| `K` | 悬浮说明 |
+| `d` | diff：这个插件改了什么 |
+| `q` / `?` | 关闭 / 界面内帮助 |
+
+### 15.2 三种「重装」
+
+**A. 只重装某一个插件**（最常用）
+
+1. `:Lazy`
+2. 光标移到目标插件
+3. 按 `x` 删掉它（真的会删目录）
+4. 按 `i` 重新装
+
+**B. 按 lock 文件还原**（升级后崩了就用这个）
+
+```vim
+:Lazy restore
+```
+
+会把所有插件 checkout 到 `lazy-lock.json` 里的 commit。建议先 `git pull` 本仓库
+（lock 可能已更新），再 restore。
+
+**C. 彻底重装全部**
+
+删掉插件目录和 lazy 的状态缓存，重启 nvim（会按 lock 重新下载）：
+
+| 平台 | 命令 |
+| --- | --- |
+| Linux / macOS | `rm -rf ~/.local/share/nvim/lazy ~/.local/state/nvim/lazy` |
+| Windows | `Remove-Item "$env:LOCALAPPDATA\nvim-data\lazy" -Recurse -Force` |
+
+> 想连版本锁一起重置：把仓库里的 `nvim/lazy-lock.json` 删掉再重启，全部插件会取最新。
+
+### 15.3 更新
+
+1. `:Lazy check` 先看哪些有更新（只 fetch，安全）
+2. `:Lazy update` 更新（会同时更新 `lazy-lock.json`）
+3. 出问题：`:Lazy restore` 回滚；或 `git checkout -- nvim/lazy-lock.json` 回到仓库版本
+
+自动更新不是默认行为——本项目锁版本，想升级必须手动触发（这也是配置能长期稳定的原因）。
+
+### 15.4 插件之外还要更新的东西
+
+| 组件 | 命令 | 位置 |
+| --- | --- | --- |
+| treesitter 解析器（全部） | `:DankParsers` | `.../site/parser` |
+| treesitter 单个 | `:TSInstall python` / `:TSUpdate` | 同上 |
+| LSP 服务器 | `:Mason` → `U` 更新 / `i` 安装 | `.../mason/bin` |
+| 配色、高亮 | 不用重装 | 改 `palette.lua` 即可 |
+
+本配置的 treesitter 是**按需安装**：打开某文件且缺解析器时才装那一个，不会启动时批量拉。
+
+### 15.5 排错
+
+| 症状 | 先做什么 |
+| --- | --- |
+| 启动报错但没看清 | `:messages` |
+| 更新后某插件坏了 | `:Lazy log` 看动了谁 → `:Lazy restore` |
+| 启动变慢 | `:Lazy profile` |
+| lazy 本身异常 | `:checkhealth lazy` |
+| Windows 删不掉插件目录 | 先完全退出 nvim，再删（文件被占用） |
+
+### 15.6 目录速查
+
+| 内容 | Linux / macOS | Windows |
+| --- | --- | --- |
+| 插件本体 | `~/.local/share/nvim/lazy` | `%LOCALAPPDATA%\nvim-data\lazy` |
+| lazy 状态 | `~/.local/state/nvim/lazy` | 同 data 目录下的 `lazy` |
+| treesitter 解析器 | `~/.local/share/nvim/site` | `%LOCALAPPDATA%\nvim-data\site` |
+| LSP 服务器 | `~/.local/share/nvim/mason` | `%LOCALAPPDATA%\nvim-data\mason` |
+| 下载 / 编译缓存 | `~/.cache/nvim` | `%LOCALAPPDATA%\Temp\nvim` |
+
+## 16. 附录
+
+### 16.1 命令速查
 
 | 命令 | 作用 |
 | --- | --- |
@@ -575,7 +668,7 @@ head -20`（正常 25–30 ms，变慢多半是插件没懒加载）。配置改
 | `:help 关键字` | 官方文档，比任何教程准 |
 | `:terminal` / `:ToggleTerm` | 开终端 / 开关 toggleterm |
 
-### 15.2 7 天练习计划
+### 16.2 7 天练习计划
 
 | 天 | 目标 | 练什么 |
 | --- | --- | --- |

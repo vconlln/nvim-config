@@ -433,6 +433,24 @@ nvim-config/
 └── docs/                     截图
 ```
 
+## 插件管理（安装 / 更新 / 重装）
+
+插件由 **lazy.nvim** 管，版本锁在 `nvim/lazy-lock.json`：
+
+| 想做的事 | 命令 |
+| --- | --- |
+| 打开管理界面 | `:Lazy` |
+| 安装缺失插件 | `:Lazy install`（界面里 `I`） |
+| 更新全部 | `:Lazy update`（界面里 `U`），先 `:Lazy check` 可只看有无更新 |
+| 一条龙（装+清+更新） | `:Lazy sync`（界面里 `S`） |
+| **按 lock 还原版本** | `:Lazy restore`（界面里 `R`） |
+| **只重装某一个** | `:Lazy` → 光标移到插件 → `x` 删除 → `i` 重装 |
+| **彻底重装全部** | 删插件目录后重启：Linux/macOS `rm -rf ~/.local/share/nvim/lazy ~/.local/state/nvim/lazy`；Windows `Remove-Item "$env:LOCALAPPDATA\nvim-data\lazy" -Recurse -Force` |
+| treesitter 解析器 | `:DankParsers`（全部）/ 打开文件自动装单个 |
+| LSP 服务器 | `:Mason` → `U` 更新、`i` 安装 |
+
+详细步骤（含界面键盘、排错、各平台目录）见 **[TUTORIAL.md 第 15 章](TUTORIAL.md#15-插件管理)**。
+
 ## 常见问题
 
 **Q：启动后卡在「请按 ENTER 或其它命令继续」？**
